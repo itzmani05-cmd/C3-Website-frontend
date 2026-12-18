@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import RowMenu from '../components/ui/RowMenu';
 import type { FormEvent } from 'react';
 import { ArrowDown, ArrowUp, BookOpen, ChevronDown, ChevronRight, GraduationCap, ListTree, Pencil, Plus, Tag, Trash2 } from 'lucide-react';
 import { toast } from 'react-toastify';
@@ -247,17 +248,13 @@ export default function ManageExams() {
                       >
                         {isExpanded ? 'Hide Units' : 'Manage Units'}
                       </Button>
-                      <Button size="sm" variant="secondary" onClick={() => startEdit(exam)} aria-label={`Edit ${exam.name}`}>
-                        <Pencil className="size-3.5" />
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="danger"
-                        onClick={() => handleDeleteExam(exam._id, exam.name)}
-                        aria-label={`Delete ${exam.name}`}
-                      >
-                        <Trash2 className="size-3.5" />
-                      </Button>
+                      <RowMenu
+                        withLabel
+                        items={[
+                          { label: 'Edit exam', icon: Pencil, onSelect: () => startEdit(exam) },
+                          { label: 'Delete exam', icon: Trash2, danger: true, onSelect: () => handleDeleteExam(exam._id, exam.name) },
+                        ]}
+                      />
                     </div>
                   </>
                 )}
@@ -678,18 +675,15 @@ function SubtopicRow({ subtopic, isEditing, editName, onEditNameChange, onStartE
             <span className="shrink-0 rounded-full bg-brand-100 px-1.5 py-0.5 text-[10px] font-medium text-brand-700">Order: {subtopic.order || 0}</span>
           </div>
           <div className="flex shrink-0 gap-1.5 opacity-80 transition-opacity group-hover:opacity-100">
-            <Button size="sm" variant="secondary" onClick={onMoveUp} disabled={!onMoveUp} aria-label={`Move ${subtopic.name} up`}>
-              <ArrowUp className="size-3" />
-            </Button>
-            <Button size="sm" variant="secondary" onClick={onMoveDown} disabled={!onMoveDown} aria-label={`Move ${subtopic.name} down`}>
-              <ArrowDown className="size-3" />
-            </Button>
-            <Button size="sm" variant="secondary" onClick={onStartEdit} aria-label={`Edit ${subtopic.name}`}>
-              <Pencil className="size-3" />
-            </Button>
-            <Button size="sm" variant="danger" onClick={onDelete} aria-label={`Delete ${subtopic.name}`}>
-              <Trash2 className="size-3" />
-            </Button>
+            <RowMenu
+              withLabel
+              items={[
+                { label: 'Move up', icon: ArrowUp, disabled: !onMoveUp, onSelect: () => onMoveUp?.() },
+                { label: 'Move down', icon: ArrowDown, disabled: !onMoveDown, onSelect: () => onMoveDown?.() },
+                { label: 'Edit', icon: Pencil, onSelect: onStartEdit },
+                { label: 'Delete', icon: Trash2, danger: true, onSelect: onDelete },
+              ]}
+            />
           </div>
         </>
       )}

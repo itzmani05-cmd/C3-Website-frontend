@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { m } from 'framer-motion';
-import { Eye, EyeOff, Lock, Mail } from 'lucide-react';
+import { ArrowRight, BarChart3, Eye, EyeOff, Lock, Mail, Trophy, User, Zap } from 'lucide-react';
 import { toast } from 'react-toastify';
 import api, { SESSION_EXPIRED_FLAG } from '../api';
-import { AppFooter, Spinner } from '../components/ui';
+import { Spinner } from '../components/ui';
 import type { Role } from '../types/models';
 
 interface LoginProps {
@@ -16,7 +16,6 @@ const REMEMBER_EMAIL_KEY = 'c3_remember_email';
 export default function Login({ onLogin }: LoginProps) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [role, setRole] = useState<Role>('student');
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
 
@@ -41,7 +40,7 @@ export default function Login({ onLogin }: LoginProps) {
     }
     setLoading(true);
     try {
-      const res = await api.post('/api/auth/login', { email, password, role });
+      const res = await api.post('/api/auth/login', { email, password });
       toast.success('Login successful! Redirecting...');
       localStorage.setItem(REMEMBER_EMAIL_KEY, email);
       setTimeout(() => onLogin(res.data.token, res.data.role), 900);
@@ -52,109 +51,128 @@ export default function Login({ onLogin }: LoginProps) {
   };
 
   const inputClasses =
-    'w-full min-h-10 rounded-md border border-slate-300 bg-white py-2 pl-10 text-sm text-slate-900 outline-none transition-colors placeholder:text-slate-400 hover:border-slate-400 focus:border-brand-600 focus:ring-3 focus:ring-brand-600/15 disabled:cursor-not-allowed disabled:opacity-60';
+    'h-12 w-full rounded-xl border border-[#d6e0f2] bg-white pl-11 text-[15px] text-[#101b35] outline-none transition placeholder:text-slate-400 hover:border-[#b8c8e6] focus:border-[#1045c5] focus:bg-white focus:ring-4 focus:ring-[#1045c5]/15 disabled:cursor-not-allowed disabled:opacity-60';
+  const iconClasses = 'pointer-events-none absolute left-4 top-1/2 size-[18px] -translate-y-1/2 text-slate-400';
+
+  const features = [
+    { icon: Zap, title: 'Mock Tests', sub: 'Practice smarter', tone: 'text-[#16b8f4]' },
+    { icon: BarChart3, title: 'Track Progress', sub: 'See your improvement', tone: 'text-[#16b8f4]' },
+    { icon: Trophy, title: 'Be Exam Ready', sub: 'Achieve more', tone: 'text-amber-300' },
+  ];
 
   return (
-    <div className="flex flex-col bg-white">
-      <div className="grid min-h-screen bg-white lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
-        {/* Brand panel (large screens) */}
-        <aside className="relative hidden overflow-hidden bg-ink-900 px-12 py-12 text-white lg:flex lg:flex-col lg:justify-between">
-          <div
+    <div className="flex min-h-dvh flex-col bg-[#f5f8ff] text-[#101b35] lg:h-dvh lg:overflow-hidden">
+      <div className="grid min-h-0 flex-1 lg:grid-cols-2">
+        {/* Brand panel (desktop and large tablets) */}
+        <aside className="relative hidden bg-gradient-to-br from-[#0c379c] via-[#1045c5] to-[#1457e0] text-white lg:flex lg:flex-col">
+          {/* Curved division into the form panel */}
+          <svg
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 opacity-[0.07] [background-image:linear-gradient(to_right,#fff_1px,transparent_1px),linear-gradient(to_bottom,#fff_1px,transparent_1px)] [background-size:44px_44px]"
-          />
-          <div aria-hidden="true" className="pointer-events-none absolute -right-32 -top-32 size-96 rounded-full bg-brand-600/25 blur-3xl" />
-          <div className="relative flex items-center gap-3">
-            <img src="/C3AppLogo-128.png" alt="" className="size-10 rounded-lg bg-white/10 object-contain p-1" />
-            <div className="leading-tight">
-              <p className="text-base font-semibold">C³ Institute</p>
-              <p className="text-xs text-slate-400">Educational Platform</p>
-            </div>
-          </div>
-          <div className="relative max-w-md">
-            <h1 className="text-3xl font-semibold leading-tight tracking-tight xl:text-4xl">Prepare, practise and perform with confidence.</h1>
-            <p className="mt-4 text-sm leading-relaxed text-slate-300">
-              Mock tests, daily challenges and detailed results in one place, built for focused exam preparation.
-            </p>
-          </div>
-          <p className="relative text-xs text-slate-500">Educational Platform</p>
-        </aside>
-
-        {/* Sign-in form */}
-        <main id="main" className="flex flex-col items-center justify-center gap-6 bg-[#f4f5f7] px-4 py-10 sm:px-6 lg:bg-white">
-          <m.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-            className="w-full max-w-[400px] rounded-2xl border border-slate-200 bg-white p-6 shadow-soft-md sm:p-8 lg:border-0 lg:p-0 lg:shadow-none"
+            className="absolute inset-y-0 -right-px h-full w-16 text-[#f5f8ff] xl:w-20"
+            viewBox="0 0 100 100"
+            preserveAspectRatio="none"
+            fill="currentColor"
           >
-            <div className="mb-8 flex items-center gap-2.5 lg:hidden">
-              <img src="/C3AppLogo-128.png" alt="" className="size-9 object-contain" />
-              <span className="text-base font-semibold text-slate-900">C³ Institute</span>
+            <path d="M100 0 H55 C 30 30, 30 70, 55 100 H100 Z" />
+          </svg>
+
+          <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(ellipse_at_20%_10%,rgba(22,184,244,0.18),transparent_55%),radial-gradient(ellipse_at_10%_100%,rgba(22,184,244,0.12),transparent_50%)]" />
+          <div className="relative flex min-h-0 flex-1 flex-col px-10 pb-10 pt-10 xl:px-14 xl:pb-12 xl:pt-12">
+            {/* Logo + name */}
+            <div className="flex items-center gap-4">
+              <img src="/C3AppLogo-128.png" alt="" className="size-16 shrink-0 rounded-2xl bg-white object-contain p-2 shadow-lg shadow-blue-950/25" />
+              <div className="leading-tight">
+                <p className="text-2xl font-bold tracking-tight">C³ Institute</p>
+                <p className="mt-0.5 text-sm text-blue-100">Educational Platform</p>
+              </div>
             </div>
 
-            <div className="mb-6">
-              <h2 className="text-2xl font-semibold tracking-tight text-slate-900">Sign in</h2>
-              <p className="mt-1.5 text-sm text-slate-500">
-                Access your {role === 'admin' ? 'admin console' : 'exam portal'}.
+            <div className="my-auto py-10">
+            {/* Hero */}
+            <div className="max-w-[34rem] pr-8">
+              <h1 className="text-4xl font-extrabold leading-[1.12] tracking-tight xl:text-[3.4rem] xl:leading-[1.08]">
+                <span className="block">Your exam preparation,</span>
+                <span className="block text-[#16b8f4]">all in one place.</span>
+              </h1>
+              <svg aria-hidden="true" className="mt-1 text-[#16b8f4]" width="230" height="10" viewBox="0 0 230 10" fill="none">
+                <path d="M3 6 C 60 1, 150 1, 227 6" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+              </svg>
+              <p className="mt-5 max-w-md text-base leading-7 text-blue-100/90 xl:text-lg xl:leading-8">
+                Take mock tests, attempt the daily challenge and review your results after every attempt.
               </p>
             </div>
 
-            <div role="tablist" aria-label="Account type" className="relative mb-6 grid grid-cols-2 rounded-lg bg-slate-100 p-1">
-              <m.div
-                layout
-                transition={{ type: 'spring', stiffness: 400, damping: 32 }}
-                className="absolute inset-y-1 w-[calc(50%-4px)] rounded-md bg-white shadow-soft-sm"
-                style={{ left: role === 'admin' ? 'calc(50% + 0px)' : '4px' }}
-              />
-              {(['student', 'admin'] as Role[]).map((r) => (
-                <button
-                  key={r}
-                  type="button"
-                  role="tab"
-                  aria-selected={role === r}
-                  onClick={() => setRole(r)}
-                  className={[
-                    'relative z-10 rounded-md py-2 text-sm font-medium capitalize transition-colors',
-                    role === r ? 'text-slate-900' : 'text-slate-500 hover:text-slate-700',
-                  ].join(' ')}
-                >
-                  {r}
-                </button>
-              ))}
+            {/* Feature highlights: three equal columns, separators sit in the gaps */}
+            <div className="@container mt-10 w-full max-w-[40rem] border-t border-white/15 pt-4 xl:mt-12">
+              <ul className="grid grid-cols-[repeat(3,minmax(0,1fr))] gap-x-6 py-5">
+                {features.map(({ icon: Icon, title, sub, tone }) => (
+                  <li
+                    key={title}
+                    className="relative flex min-w-0 flex-col items-start gap-3 @[38rem]:flex-row @[38rem]:items-center before:absolute before:-left-3 before:inset-y-0 before:w-px before:bg-gradient-to-b before:from-transparent before:via-white/35 before:to-transparent first:before:hidden"
+                  >
+                    <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-white/20 to-white/5 ring-1 ring-white/20">
+                      <Icon className={`size-5 ${tone}`} />
+                    </span>
+                    <span className="min-w-0 leading-tight">
+                      <span className="block whitespace-nowrap text-[15px] font-semibold text-white">{title}</span>
+                      <span className="mt-1 block text-xs leading-snug text-blue-100/80">{sub}</span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            </div>
+          </div>
+        </aside>
+
+        {/* Sign-in form */}
+        <main id="main" className="flex items-center justify-center px-4 py-8 sm:px-8">
+          <m.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+            className="w-full max-w-[440px] p-2 sm:p-4"
+          >
+            <div className="mb-6 flex items-center justify-center gap-2.5 lg:hidden">
+              <img src="/C3AppLogo-128.png" alt="" className="size-9 object-contain" />
+              <span className="text-lg font-bold">C³ Institute</span>
             </div>
 
-            <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+            <div className="mb-5 text-center">
+              <span className="mx-auto mb-2.5 flex size-12 items-center justify-center rounded-full bg-[#e8f0ff]">
+                <User className="size-6 fill-[#1045c5] text-[#1045c5]" />
+              </span>
+              <h2 className="text-3xl font-bold tracking-tight">Welcome back</h2>
+              <p className="mt-1.5 text-sm text-slate-500">Sign in with your registered email to continue.</p>
+            </div>
+
+            <form onSubmit={handleSubmit} className="flex flex-col gap-3.5">
               <div>
-                <label htmlFor="login-email" className="mb-1.5 block text-sm font-medium text-slate-700">
+                <label htmlFor="login-email" className="mb-1.5 block text-sm font-semibold">
                   Email address
                 </label>
                 <div className="relative">
-                  <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">
-                    <Mail className="size-4" />
-                  </span>
+                  <Mail className={iconClasses} aria-hidden="true" />
                   <input
                     id="login-email"
                     type="email"
                     autoComplete="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder={`you@${role === 'admin' ? 'institution' : 'student'}.com`}
+                    placeholder="you@example.com"
                     disabled={loading}
                     required
-                    className={`${inputClasses} pr-3`}
+                    className={`${inputClasses} pr-4`}
                   />
                 </div>
               </div>
 
               <div>
-                <label htmlFor="login-password" className="mb-1.5 block text-sm font-medium text-slate-700">
+                <label htmlFor="login-password" className="mb-1.5 block text-sm font-semibold">
                   Password
                 </label>
                 <div className="relative">
-                  <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">
-                    <Lock className="size-4" />
-                  </span>
+                  <Lock className={iconClasses} aria-hidden="true" />
                   <input
                     id="login-password"
                     type={showPassword ? 'text' : 'password'}
@@ -164,15 +182,15 @@ export default function Login({ onLogin }: LoginProps) {
                     placeholder="Enter your password"
                     disabled={loading}
                     required
-                    className={`${inputClasses} pr-11`}
+                    className={`${inputClasses} pr-12`}
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword((v) => !v)}
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
-                    className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-md p-2 text-slate-400 transition-colors hover:text-slate-700"
+                    className="absolute right-1.5 top-1/2 flex size-9 -translate-y-1/2 items-center justify-center rounded-lg text-slate-500 transition-colors hover:text-[#101b35] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1045c5]"
                   >
-                    {showPassword ? <EyeOff className="size-[18px]" /> : <Eye className="size-[18px]" />}
+                    {showPassword ? <EyeOff className="size-5" /> : <Eye className="size-5" />}
                   </button>
                 </div>
               </div>
@@ -180,22 +198,26 @@ export default function Login({ onLogin }: LoginProps) {
               <button
                 type="submit"
                 disabled={loading}
-                className="mt-2 flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-brand-600 text-sm font-semibold text-white shadow-soft-sm transition-colors hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-65"
+                className="mt-1 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#1045c5] text-base font-semibold text-white shadow-[0_8px_20px_-8px_rgba(16,69,197,0.7)] transition hover:bg-[#0c379c] active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#16b8f4] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-65"
               >
                 {loading ? (
                   <>
-                    <Spinner className="size-4 text-white" /> Signing in...
+                    <Spinner className="size-5 text-white" /> Signing in...
                   </>
                 ) : (
-                  `Sign in as ${role}`
+                  <>
+                    Sign in <ArrowRight className="size-5" />
+                  </>
                 )}
               </button>
-              <p className="text-center text-xs text-slate-500">Forgot your password? Ask your institute admin to reset it.</p>
+              <p className="text-center text-xs text-slate-500 sm:whitespace-nowrap">
+                <span className="font-semibold text-[#1045c5]">Forgot your password?</span> Contact C³ Institute to reset it.
+              </p>
             </form>
           </m.div>
         </main>
       </div>
-      <AppFooter area="Sign in" help="Forgot your password or can't sign in? Ask your institute admin to reset your account." />
+
     </div>
   );
 }

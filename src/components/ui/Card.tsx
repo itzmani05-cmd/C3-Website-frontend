@@ -4,7 +4,7 @@ export default function Card({ className = '', children, ...rest }: HTMLAttribut
   return (
     <div
       className={[
-        'rounded-lg border border-slate-200 bg-white',
+        'rounded-xl border border-slate-200/80 bg-white shadow-soft-sm',
         className,
       ].join(' ')}
       {...rest}

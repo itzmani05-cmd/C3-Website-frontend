@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { ComponentType } from 'react';
 import { createPortal } from 'react-dom';
-import { MoreHorizontal, MoreVertical } from 'lucide-react';
+import { ChevronDown, MoreHorizontal, MoreVertical } from 'lucide-react';
 
 export interface RowMenuItem {
   label: string;
@@ -9,6 +9,7 @@ export interface RowMenuItem {
   onSelect: () => void;
   danger?: boolean;
   hidden?: boolean;
+  disabled?: boolean;
 }
 
 const MENU_WIDTH = 184;
@@ -24,9 +25,11 @@ interface RowMenuProps {
   vertical?: boolean;
   /** Replaces the default small, borderless trigger styling (e.g. to match a neighbouring bordered button). */
   buttonClassName?: string;
+  /** Shows a labelled "Actions ▾" button instead of the bare dots icon. */
+  withLabel?: boolean;
 }
 
-export default function RowMenu({ items, label = 'Actions', vertical = false, buttonClassName }: RowMenuProps) {
+export default function RowMenu({ items, label = 'Actions', vertical = false, buttonClassName, withLabel = false }: RowMenuProps) {
   const [open, setOpen] = useState(false);
   const [position, setPosition] = useState<{ top: number; left: number } | null>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -81,9 +84,22 @@ export default function RowMenu({ items, label = 'Actions', vertical = false, bu
         aria-label={label}
         aria-haspopup="menu"
         aria-expanded={open}
-        className={buttonClassName ?? 'inline-flex size-8 items-center justify-center rounded-md text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900'}
+        className={
+          buttonClassName ??
+          (withLabel
+            ? 'inline-flex h-8 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 text-[13px] font-medium text-slate-700 shadow-soft-sm transition-colors hover:bg-slate-50 hover:text-slate-900 aria-expanded:border-brand-500 aria-expanded:ring-2 aria-expanded:ring-brand-500/20'
+            : 'inline-flex size-8 items-center justify-center rounded-md text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900')
+        }
       >
-        {vertical ? <MoreVertical className="size-4" /> : <MoreHorizontal className="size-4" />}
+        {withLabel ? (
+          <>
+            {label} <ChevronDown className={['size-3.5 transition-transform', open ? 'rotate-180' : ''].join(' ')} />
+          </>
+        ) : vertical ? (
+          <MoreVertical className="size-4" />
+        ) : (
+          <MoreHorizontal className="size-4" />
+        )}
       </button>
       {open &&
         createPortal(
@@ -91,19 +107,20 @@ export default function RowMenu({ items, label = 'Actions', vertical = false, bu
             ref={menuRef}
             role="menu"
             style={{ position: 'fixed', top: position?.top ?? -9999, left: position?.left ?? -9999, width: MENU_WIDTH }}
-            className="z-50 overflow-hidden rounded-md border border-slate-200 bg-white py-1 shadow-soft-lg"
+            className="z-50 overflow-hidden rounded-xl border border-slate-200 bg-white py-1.5 shadow-soft-lg"
           >
-            {visible.map(({ label: itemLabel, icon: Icon, onSelect, danger }) => (
+            {visible.map(({ label: itemLabel, icon: Icon, onSelect, danger, disabled }) => (
               <button
                 key={itemLabel}
                 type="button"
                 role="menuitem"
+                disabled={disabled}
                 onClick={() => {
                   setOpen(false);
                   onSelect();
                 }}
                 className={[
-                  'flex w-full items-center gap-2.5 px-3 py-1.5 text-left text-[13px] font-medium transition-colors',
+                  'flex w-full items-center gap-2.5 px-3 py-2 text-left text-[13px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40',
                   danger ? 'text-danger-600 hover:bg-danger-50' : 'text-slate-700 hover:bg-slate-50 hover:text-slate-900',
                 ].join(' ')}
               >

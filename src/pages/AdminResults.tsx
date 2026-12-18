@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import RowMenu from '../components/ui/RowMenu';
 import {
   ArrowLeft,
   CheckCircle2,
@@ -8,7 +9,6 @@ import {
   FileText,
   RotateCcw,
   Search,
-  Trash2,
   Users,
   XCircle,
   ChevronRight,
@@ -49,7 +49,7 @@ const pctBadgeVariant = (pct: number): BadgeVariant => {
 
 type SortKey = 'date-desc' | 'date-asc' | 'score-desc' | 'score-asc' | 'pct-desc' | 'pct-asc';
 
-interface SelectedTest {
+export interface SelectedTest {
   testId: string | null;
   testName: string;
 }
@@ -59,12 +59,13 @@ interface AttemptDetail {
   questions: ExamQuestion[];
 }
 
-export default function AdminResults() {
+export default function AdminResults({ test }: { test?: SelectedTest } = {}) {
   const { showConfirm } = useModal();
   const [testsSummary, setTestsSummary] = useState<TestSummary[]>([]);
   const [summaryLoading, setSummaryLoading] = useState(true);
   const [summaryError, setSummaryError] = useState('');
-  const [selectedTest, setSelectedTest] = useState<SelectedTest | null>(null);
+  const embedded = !!test;
+  const [selectedTest, setSelectedTest] = useState<SelectedTest | null>(test ?? null);
   const [results, setResults] = useState<StudentExam[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -76,8 +77,10 @@ export default function AdminResults() {
   const [detailData, setDetailData] = useState<AttemptDetail | null>(null);
 
   useEffect(() => {
-    fetchTestsSummary();
-  }, []);
+    if (test) fetchResultsForTest(test);
+    else fetchTestsSummary();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [test?.testId, test?.testName]);
 
   const fetchTestsSummary = async () => {
     setSummaryLoading(true);
@@ -305,6 +308,8 @@ export default function AdminResults() {
 
   return (
     <div className="mx-auto w-full max-w-5xl xl:max-w-6xl 2xl:max-w-7xl">
+      {!embedded && (
+        <>
       <div className="mb-4 flex items-center gap-2 text-sm">
         <button onClick={handleBackToList} className="flex items-center gap-1.5 font-medium text-brand-600 hover:text-brand-700">
           <ArrowLeft className="size-3.5" /> Back to Tests
@@ -322,6 +327,9 @@ export default function AdminResults() {
           <p className="mt-0.5 text-sm text-slate-500">Track and review student performances for this test.</p>
         </div>
       </div>
+
+        </>
+      )}
 
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
         <Input
@@ -396,19 +404,13 @@ export default function AdminResults() {
                     </td>
                     <td className="px-5 py-4 text-slate-500">{result.submittedAt ? new Date(result.submittedAt).toLocaleString() : 'N/A'}</td>
                     <td className="px-5 py-4">
-                      <div className="flex flex-wrap gap-2">
-                        <Button size="sm" variant="secondary" onClick={() => handleViewDetails(result._id)} icon={<Eye className="size-3.5" />}>
-                          View Attempt
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant="danger"
-                          onClick={() => handleDelete(result._id, result.studentEmail, result.testName)}
-                          icon={<Trash2 className="size-3.5" />}
-                        >
-                          Allow Retake
-                        </Button>
-                      </div>
+                      <RowMenu
+                        withLabel
+                        items={[
+                          { label: 'View attempt', icon: Eye, onSelect: () => handleViewDetails(result._id) },
+                          { label: 'Allow retake', icon: RotateCcw, danger: true, onSelect: () => handleDelete(result._id, result.studentEmail, result.testName) },
+                        ]}
+                      />
                     </td>
                   </tr>
                 );

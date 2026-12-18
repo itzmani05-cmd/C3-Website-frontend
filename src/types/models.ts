@@ -277,3 +277,15 @@ export interface FeedbackPage {
   counts: { total: number; open: number; reviewed: number };
   rating: { average: number | null; count: number };
 }
+
+export interface Announcement {
+  _id: string;
+  title: string;
+  message: string;
+  audience: { type: 'all' | 'exam'; examId: string | null; examName: string | null };
+  status: 'published' | 'inactive';
+  notifyStatus: 'pending' | 'sent' | 'failed';
+  stats: { targeted: number; created: number; duplicates: number };
+  createdBy: string;
+  publishedAt: string;
+}

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import RowMenu from '../components/ui/RowMenu';
 import type { FormEvent } from 'react';
 import { KeyRound, Pencil, Plus, Search, Trash2, UserCheck, UserX, Users } from 'lucide-react';
 import { toast } from 'react-toastify';
@@ -323,18 +324,13 @@ export default function ManageStudents() {
                   </div>
 
                   <div className="flex shrink-0 gap-2">
-                    <Button size="sm" variant="secondary" onClick={() => startEdit(student)} aria-label={`Edit ${student.name}`}>
-                      <Pencil className="size-3.5" />
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      onClick={() => handleDeleteStudent(student._id, student.name || student.email)}
-                      aria-label={`Delete ${student.name}`}
-                      className="text-danger-600 hover:bg-danger-50"
-                    >
-                      <Trash2 className="size-3.5" />
-                    </Button>
+                    <RowMenu
+                      withLabel
+                      items={[
+                        { label: 'Edit student', icon: Pencil, onSelect: () => startEdit(student) },
+                        { label: 'Delete student', icon: Trash2, danger: true, onSelect: () => handleDeleteStudent(student._id, student.name || student.email) },
+                      ]}
+                    />
                   </div>
                 </div>
               )}

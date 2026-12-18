@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
+import RowMenu from '../components/ui/RowMenu';
 import type { FormEvent } from 'react';
-import { ChevronDown, ChevronRight, ClipboardList, GraduationCap, Pencil, Plus, Trash2 } from 'lucide-react';
+import { ChevronDown, ChevronRight, ClipboardList, Eye, GraduationCap, Pencil, Plus, Trash2 } from 'lucide-react';
 import { toast } from 'react-toastify';
 import api from '../api';
 import { useModal } from '../components/ui';
@@ -12,6 +13,7 @@ import Badge from '../components/ui/Badge';
 import { LoadingState } from '../components/ui/Spinner';
 import EmptyState from '../components/ui/EmptyState';
 import TestPatternEditor, { genKey } from '../components/TestPatternEditor';
+import TestDetail from './TestDetail';
 import type { Exam, Test, TestPatternPart } from '../types/models';
 
 const backfillPatternKeys = (pattern: TestPatternPart[]): TestPatternPart[] =>
@@ -31,6 +33,7 @@ export default function ManageTests() {
   const [examStats, setExamStats] = useState<Record<string, ExamTestStats>>({});
   const [loading, setLoading] = useState(false);
   const [expandedExamId, setExpandedExamId] = useState<string | null>(null);
+  const [openTest, setOpenTest] = useState<Test | null>(null);
 
   useEffect(() => {
     fetchExams();
@@ -74,6 +77,8 @@ export default function ManageTests() {
   const totalTests = Object.values(examStats).reduce((sum, s) => sum + s.total, 0);
   const totalPublished = Object.values(examStats).reduce((sum, s) => sum + s.published, 0);
 
+  if (openTest) return <TestDetail test={openTest} onBack={() => setOpenTest(null)} />;
+
   return (
     <div className="mx-auto w-full max-w-5xl xl:max-w-6xl 2xl:max-w-7xl">
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
@@ -82,8 +87,8 @@ export default function ManageTests() {
             <ClipboardList className="size-5" />
           </span>
           <div>
-            <h1 className="font-heading text-2xl font-bold text-slate-900">Manage Tests</h1>
-            <p className="mt-0.5 text-sm text-slate-500">Pick an exam to add, edit, and publish its tests</p>
+            <h1 className="font-heading text-2xl font-bold text-slate-900">Tests &amp; Results</h1>
+            <p className="mt-0.5 text-sm text-slate-500">Pick an exam, then open a test to see its questions and every student&apos;s results</p>
           </div>
         </div>
       </div>
@@ -139,7 +144,7 @@ export default function ManageTests() {
                 <Badge variant={isExpanded ? 'brand' : 'neutral'}>{isExpanded ? 'Hide Tests' : 'Manage Tests'}</Badge>
               </button>
 
-              {isExpanded && <ExamTests examId={exam._id} onChanged={() => refreshExamStats(exam._id)} />}
+              {isExpanded && <ExamTests examId={exam._id} onChanged={() => refreshExamStats(exam._id)} onOpenTest={setOpenTest} />}
             </div>
           );
         })}
@@ -151,9 +156,10 @@ export default function ManageTests() {
 interface ExamTestsProps {
   examId: string;
   onChanged: () => void;
+  onOpenTest: (test: Test) => void;
 }
 
-function ExamTests({ examId, onChanged }: ExamTestsProps) {
+function ExamTests({ examId, onChanged, onOpenTest }: ExamTestsProps) {
   const { showConfirm } = useModal();
   const [tests, setTests] = useState<Test[]>([]);
   const [loading, setLoading] = useState(false);
@@ -406,7 +412,13 @@ function ExamTests({ examId, onChanged }: ExamTestsProps) {
               ) : (
                 <div className="flex flex-wrap items-center justify-between gap-4">
                   <div className="flex flex-wrap items-center gap-3">
-                    <span className="text-sm font-semibold text-slate-900">{test.name}</span>
+                    <button
+                      type="button"
+                      onClick={() => onOpenTest(test)}
+                      className="text-left text-sm font-semibold text-slate-900 hover:text-brand-600 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 rounded"
+                    >
+                      {test.name}
+                    </button>
                     <Badge variant={test.publishToStudent ? 'success' : 'neutral'}>
                       {test.publishToStudent ? 'Published' : 'Draft'}
                     </Badge>
@@ -417,17 +429,14 @@ function ExamTests({ examId, onChanged }: ExamTestsProps) {
                     )}
                   </div>
                   <div className="flex gap-2">
-                    <Button size="sm" variant="secondary" onClick={() => startEdit(test)} aria-label={`Edit ${test.name}`}>
-                      <Pencil className="size-3.5" />
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="danger"
-                      onClick={() => handleDeleteTest(test._id, test.name)}
-                      aria-label={`Delete ${test.name}`}
-                    >
-                      <Trash2 className="size-3.5" />
-                    </Button>
+                    <RowMenu
+                      withLabel
+                      items={[
+                        { label: 'Questions & results', icon: Eye, onSelect: () => onOpenTest(test) },
+                        { label: 'Edit test', icon: Pencil, onSelect: () => startEdit(test) },
+                        { label: 'Delete test', icon: Trash2, danger: true, onSelect: () => handleDeleteTest(test._id, test.name) },
+                      ]}
+                    />
                   </div>
                 </div>
               )}

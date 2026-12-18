@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import RowMenu from '../components/ui/RowMenu';
 import {
   ArrowLeft,
   BarChart3,
@@ -736,37 +737,23 @@ export default function DailyChallengeAdmin() {
                           </Button>
                         </div>
                       ) : (
-                        <div className="flex flex-wrap gap-1.5">
-                          <Button size="sm" variant="secondary" onClick={() => goToPreview(c._id)} aria-label="View">
-                            <Eye className="size-3.5" />
-                          </Button>
-                          {c.status === 'draft' && (
-                            <Button size="sm" variant="secondary" onClick={() => goToEdit(c)} aria-label="Edit">
-                              <ListChecks className="size-3.5" />
-                            </Button>
-                          )}
-                          <Button
-                            size="sm"
-                            variant="secondary"
-                            onClick={() => {
-                              setDuplicatingId(c._id);
-                              setDuplicateStartAt(nowDatetimeLocal());
-                            }}
-                            aria-label="Duplicate"
-                          >
-                            <Copy className="size-3.5" />
-                          </Button>
-                          {(c.status === 'published' || c.status === 'expired') && (
-                            <Button size="sm" variant="secondary" onClick={() => goToAnalytics(c._id)} aria-label="Analytics">
-                              <BarChart3 className="size-3.5" />
-                            </Button>
-                          )}
-                          {c.status === 'draft' && (
-                            <Button size="sm" variant="danger" onClick={() => handleDelete(c._id)} aria-label="Delete">
-                              <Trash2 className="size-3.5" />
-                            </Button>
-                          )}
-                        </div>
+                        <RowMenu
+                          withLabel
+                          items={[
+                            { label: 'View', icon: Eye, onSelect: () => goToPreview(c._id) },
+                            { label: 'Edit questions', icon: ListChecks, hidden: c.status !== 'draft', onSelect: () => goToEdit(c) },
+                            {
+                              label: 'Duplicate',
+                              icon: Copy,
+                              onSelect: () => {
+                                setDuplicatingId(c._id);
+                                setDuplicateStartAt(nowDatetimeLocal());
+                              },
+                            },
+                            { label: 'Analytics', icon: BarChart3, hidden: !(c.status === 'published' || c.status === 'expired'), onSelect: () => goToAnalytics(c._id) },
+                            { label: 'Delete', icon: Trash2, danger: true, hidden: c.status !== 'draft', onSelect: () => handleDelete(c._id) },
+                          ]}
+                        />
                       )}
                     </td>
                   </tr>

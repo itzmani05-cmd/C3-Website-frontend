@@ -22,10 +22,10 @@ interface StatCardProps {
 export default function StatCard({ icon, value, label, tone = 'brand', className = '' }: StatCardProps) {
   const toneClasses = TONE_CLASSES[tone];
   return (
-    <Card className={['p-3 sm:p-4', className].join(' ')}>
+    <Card className={['p-3 transition-shadow hover:shadow-soft-md sm:p-4', className].join(' ')}>
       <div className="flex items-start justify-between gap-2">
         <p className="line-clamp-2 text-xs font-medium leading-tight text-slate-500 sm:text-[13px]">{label}</p>
-        <span className={['hidden size-7 shrink-0 items-center justify-center rounded-md sm:flex [&>svg]:size-3.5', toneClasses.icon].join(' ')}>{icon}</span>
+        <span className={['hidden size-8 shrink-0 items-center justify-center rounded-lg sm:flex [&>svg]:size-4', toneClasses.icon].join(' ')}>{icon}</span>
       </div>
       <p className={['mt-2 font-heading text-xl font-bold leading-none tabular-nums sm:text-2xl', toneClasses.value].join(' ')}>{value}</p>
     </Card>

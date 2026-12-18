@@ -426,13 +426,13 @@ export default function TestArea({ onLogout }: TestAreaProps) {
   if (error && !examStarted) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4">
-        <div className="max-w-sm rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-soft-sm">
+        <div className="max-w-sm rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-soft-lg">
           <h2 className="text-lg font-bold text-slate-900">{testId ? 'Could Not Open This Test' : 'Could Not Load Your Tests'}</h2>
           <p className="mt-2 text-sm text-slate-500">{error}</p>
           <div className="mt-5 flex flex-col gap-2">
             <button
               onClick={() => (testId ? loadOrResumeExam(testId, location.pathname.endsWith('/result')) : fetchTestsList())}
-              className="w-full rounded-lg bg-brand-600 py-2.5 text-sm font-semibold text-white hover:bg-brand-700"
+              className="w-full rounded-lg bg-gradient-to-b from-brand-500 to-brand-600 py-2.5 text-sm font-semibold text-white shadow-soft-sm transition hover:from-brand-600 hover:to-brand-700 active:scale-[0.99]"
             >
               Try Again
             </button>
@@ -460,7 +460,7 @@ export default function TestArea({ onLogout }: TestAreaProps) {
             We detected that you have opened this exam session in another browser window or tab. To prevent progress loss, only one active tab is allowed.
           </p>
           <div className="mt-5 flex flex-col gap-2">
-            <button onClick={handleTabTakeover} className="w-full rounded-lg bg-brand-600 py-2.5 text-sm font-semibold text-white hover:bg-brand-700">
+            <button onClick={handleTabTakeover} className="w-full rounded-lg bg-gradient-to-b from-brand-500 to-brand-600 py-2.5 text-sm font-semibold text-white shadow-soft-sm transition hover:from-brand-600 hover:to-brand-700 active:scale-[0.99]">
               Use This Tab Instead
             </button>
             <button onClick={onLogout} className="w-full rounded-lg border border-slate-200 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-50">

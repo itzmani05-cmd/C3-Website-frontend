@@ -16,7 +16,7 @@ export default function EmptyState({ icon, title, description, action, className
         className,
       ].join(' ')}
     >
-      {icon && <div className="mb-1 text-slate-400">{icon}</div>}
+      {icon && <div className="mb-2 flex size-12 items-center justify-center rounded-full bg-slate-100 text-slate-400 [&>svg]:size-6">{icon}</div>}
       <p className="text-sm font-semibold text-slate-700">{title}</p>
       {description && <p className="max-w-sm text-sm text-slate-500">{description}</p>}
       {action && <div className="mt-3">{action}</div>}

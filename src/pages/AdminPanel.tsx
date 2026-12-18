@@ -4,7 +4,6 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, m } from 'framer-motion';
 import {
   ChevronRight,
-  FileCheck2,
   GraduationCap,
   ClipboardList,
   Lightbulb,
@@ -12,8 +11,10 @@ import {
   Library,
   LogOut,
   Menu,
+  Megaphone,
   MessageSquare,
-  ShieldCheck,
+  PanelLeftClose,
+  PanelLeftOpen,
   Sparkles,
   Trophy,
   Users,
@@ -31,10 +32,10 @@ const ManageExams = lazy(() => import('./ManageExams'));
 const ManageTests = lazy(() => import('./ManageTests'));
 const DailyChallengeAdmin = lazy(() => import('./DailyChallenge'));
 const ManageStudents = lazy(() => import('./ManageStudents'));
-const AdminResults = lazy(() => import('./AdminResults'));
 const QuestionBank = lazy(() => import('./QuestionBank'));
 const PracticeQuestions = lazy(() => import('./PracticeQuestions'));
 const Feedback = lazy(() => import('./Feedback'));
+const Announcements = lazy(() => import('./Announcements'));
 
 interface AdminPanelProps {
   onLogout: () => void;
@@ -53,12 +54,12 @@ interface Tab {
 
 const TABS: Tab[] = [
   { slug: 'exams', label: 'Manage Exams', icon: GraduationCap, Component: ManageExams, section: 'Management' },
-  { slug: 'tests', label: 'Manage Tests', icon: ClipboardList, Component: ManageTests, section: 'Management' },
+  { slug: 'tests', label: 'Tests & Results', icon: ClipboardList, Component: ManageTests, section: 'Management' },
   { slug: 'daily-challenge', label: 'Daily Challenge', icon: Trophy, Component: DailyChallengeAdmin, section: 'Management' },
   { slug: 'question-bank', label: 'Question Bank', icon: Library, Component: QuestionBank, section: 'Management' },
   { slug: 'practice-questions', label: 'Practice Questions', icon: BookCheck, Component: PracticeQuestions, section: 'Management' },
   { slug: 'students', label: 'Manage Students', icon: Users, Component: ManageStudents, section: 'Management' },
-  { slug: 'results', label: 'Results', icon: FileCheck2, Component: AdminResults, section: 'Management' },
+  { slug: 'announcements', label: 'Announcements', icon: Megaphone, Component: Announcements, section: 'Management' },
   { slug: 'feedback', label: 'Feedback', icon: MessageSquare, Component: Feedback, section: 'Management' },
   { slug: 'extractor', label: 'Extractor', icon: Lightbulb, Component: AIGenerator, section: 'Content tools' },
   { slug: 'prompts', label: 'Prompts', icon: Sparkles, Component: PromptLibrary, section: 'Content tools' },
@@ -71,6 +72,13 @@ export default function AdminPanel({ onLogout }: AdminPanelProps) {
   const location = useLocation();
   const navigate = useNavigate();
   const [mobileOpen, setMobileOpen] = useState(false);
+  // Desktop sidebar can shrink to an icon-only rail; the choice is remembered.
+  const [collapsed, setCollapsed] = useState(() => localStorage.getItem('c3_sidebar_collapsed') === '1');
+  const toggleCollapsed = () =>
+    setCollapsed((v) => {
+      localStorage.setItem('c3_sidebar_collapsed', v ? '0' : '1');
+      return !v;
+    });
   // Feedback still waiting to be looked at, shown next to the Feedback tab.
   const [openFeedback, setOpenFeedback] = useState(0);
 
@@ -80,7 +88,9 @@ export default function AdminPanel({ onLogout }: AdminPanelProps) {
   const ActiveComponent = activeTab.Component;
 
   useEffect(() => {
-    if (slug !== activeTab.slug) navigate(`/admin/${activeTab.slug}`, { replace: true });
+    // Results used to be its own page; it now lives inside each test on the Tests & Results page.
+    if (slug === 'results') navigate('/admin/tests', { replace: true });
+    else if (slug !== activeTab.slug) navigate(`/admin/${activeTab.slug}`, { replace: true });
   }, [slug, activeTab.slug, navigate]);
 
   // Refreshed whenever the admin moves between tabs, so it is up to date after reviewing messages.
@@ -116,23 +126,27 @@ export default function AdminPanel({ onLogout }: AdminPanelProps) {
     setMobileOpen(false);
   };
 
-  const brand = (
-    <div className="flex h-14 shrink-0 items-center gap-2.5 border-b border-white/10 px-4">
+  const renderBrand = (compact: boolean) => (
+    <div className={['flex h-14 shrink-0 items-center gap-2.5 border-b border-white/10', compact ? 'justify-center px-2' : 'px-4'].join(' ')}>
       <span className="flex size-8 items-center justify-center rounded-md bg-white">
         <img src="/C3AppLogo-128.png" alt="" className="size-6 object-contain" />
       </span>
-      <div className="min-w-0 leading-tight">
+      <div className={['min-w-0 leading-tight', compact ? 'hidden' : ''].join(' ')}>
         <p className="truncate font-heading text-sm font-bold text-white">C³ Institute</p>
         <p className="truncate text-[11px] text-slate-400">Admin console</p>
       </div>
     </div>
   );
 
-  const nav = (
-    <nav className="flex flex-1 flex-col gap-5 overflow-y-auto px-2.5 py-4" aria-label="Admin">
+  const renderNav = (compact: boolean) => (
+    <nav className={['flex flex-1 flex-col gap-5 overflow-y-auto py-4', compact ? 'items-stretch px-2' : 'px-2.5'].join(' ')} aria-label="Admin">
       {SECTIONS.map((section) => (
         <div key={section}>
-          <p className="px-2.5 pb-1.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-slate-500">{section}</p>
+          {compact ? (
+            <div className="mx-2 mb-2 border-t border-white/10" aria-hidden="true" />
+          ) : (
+            <p className="px-2.5 pb-1.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-slate-500">{section}</p>
+          )}
           <ul className="flex flex-col gap-px">
             {TABS.filter((tab) => tab.section === section).map((tab) => {
               const isActive = tab.slug === activeTab.slug;
@@ -142,23 +156,24 @@ export default function AdminPanel({ onLogout }: AdminPanelProps) {
                   <button
                     type="button"
                     onClick={() => goTo(tab)}
+                    title={compact ? tab.label : undefined}
+                    aria-label={compact ? tab.label : undefined}
                     aria-current={isActive ? 'page' : undefined}
                     className={[
-                      'group relative flex h-8 w-full items-center gap-2.5 rounded-md px-2.5 text-left text-[13px] font-medium transition-colors',
-                      isActive ? 'bg-white/10 text-white' : 'text-slate-400 hover:bg-white/5 hover:text-slate-100',
+                      'group relative flex h-9 w-full items-center rounded-lg text-left text-[13px] font-medium transition-colors',
+                      compact ? 'justify-center' : 'gap-2.5 px-2.5',
+                      isActive ? 'bg-white/10 text-white shadow-[inset_0_0_0_1px_rgba(255,255,255,0.06)]' : 'text-slate-400 hover:bg-white/5 hover:text-slate-100',
                     ].join(' ')}
                   >
                     {isActive && <span className="absolute inset-y-1.5 left-0 w-0.5 rounded-full bg-brand-400" aria-hidden="true" />}
-                    <Icon
-                      className={[
-                        'size-4 shrink-0',
-                        isActive ? 'text-brand-300' : 'text-slate-500 group-hover:text-slate-300',
-                      ].join(' ')}
-                    />
-                    <span className="truncate">{tab.label}</span>
+                    <Icon className={['size-4 shrink-0', isActive ? 'text-brand-300' : 'text-slate-500 group-hover:text-slate-300'].join(' ')} />
+                    {!compact && <span className="truncate">{tab.label}</span>}
                     {tab.slug === 'feedback' && openFeedback > 0 && (
-                      <span className="ml-auto rounded-full bg-brand-600 px-1.5 text-[10px] font-semibold leading-4 text-white" aria-label={`${openFeedback} open`}>
-                        {openFeedback > 99 ? '99+' : openFeedback}
+                      <span
+                        className={compact ? 'absolute right-1.5 top-1.5 size-2 rounded-full bg-brand-400' : 'ml-auto rounded-full bg-brand-600 px-1.5 text-[10px] font-semibold leading-4 text-white'}
+                        aria-label={`${openFeedback} open`}
+                      >
+                        {!compact && (openFeedback > 99 ? '99+' : openFeedback)}
                       </span>
                     )}
                   </button>
@@ -171,36 +186,30 @@ export default function AdminPanel({ onLogout }: AdminPanelProps) {
     </nav>
   );
 
-  const account = (
+  /** Bottom of the desktop sidebar: just the collapse toggle (the account lives in the top bar). */
+  const renderFooter = (compact: boolean) => (
     <div className="shrink-0 border-t border-white/10 p-2.5">
-      <div className="flex items-center gap-2.5 rounded-md px-1.5 py-1.5">
-        <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-brand-600 text-white">
-          <ShieldCheck className="size-4" />
-        </span>
-        <div className="min-w-0 flex-1 leading-tight">
-          <p className="truncate text-[13px] font-semibold text-white">Administrator</p>
-          <p className="truncate text-[11px] text-slate-400">Full access</p>
-        </div>
-        <button
-          type="button"
-          onClick={onLogout}
-          aria-label="Sign out"
-          title="Sign out"
-          className="rounded-md p-2 text-slate-400 transition-colors hover:bg-white/10 hover:text-white"
-        >
-          <LogOut className="size-[18px]" />
-        </button>
-      </div>
+      <button
+        type="button"
+        onClick={toggleCollapsed}
+        aria-label={compact ? 'Expand sidebar' : 'Collapse sidebar'}
+        aria-pressed={compact}
+        title={compact ? 'Expand sidebar' : 'Collapse sidebar'}
+        className={['flex h-9 w-full items-center rounded-lg text-[13px] font-medium text-slate-400 transition-colors hover:bg-white/10 hover:text-white', compact ? 'justify-center' : 'gap-2.5 px-2.5'].join(' ')}
+      >
+        {compact ? <PanelLeftOpen className="size-4" /> : <PanelLeftClose className="size-4" />}
+        {!compact && 'Collapse'}
+      </button>
     </div>
   );
 
   return (
-    <div className="flex h-screen overflow-hidden bg-[#f4f5f7]">
+    <div className="flex h-screen overflow-hidden bg-[#f6f7fb]">
       {/* Desktop sidebar */}
-      <aside className="hidden w-60 shrink-0 flex-col bg-ink-900 lg:flex">
-        {brand}
-        {nav}
-        {account}
+      <aside className={['hidden shrink-0 flex-col bg-gradient-to-b from-ink-900 to-ink-950 transition-[width] duration-200 lg:flex', collapsed ? 'w-[68px]' : 'w-64'].join(' ')}>
+        {renderBrand(collapsed)}
+        {renderNav(collapsed)}
+        {renderFooter(collapsed)}
       </aside>
 
       {/* Mobile / tablet drawer */}
@@ -232,16 +241,15 @@ export default function AdminPanel({ onLogout }: AdminPanelProps) {
               >
                 <X className="size-5" />
               </button>
-              {brand}
-              {nav}
-              {account}
+              {renderBrand(false)}
+              {renderNav(false)}
             </m.aside>
           </>
         )}
       </AnimatePresence>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-14 shrink-0 items-center gap-3 border-b border-slate-200 bg-white px-4 sm:px-6 lg:px-8">
+        <header className="sticky top-0 z-10 flex h-14 shrink-0 items-center gap-3 border-b border-slate-200 bg-white/85 px-4 backdrop-blur sm:px-6 lg:px-8">
           <button
             type="button"
             onClick={() => setMobileOpen(true)}
@@ -258,8 +266,16 @@ export default function AdminPanel({ onLogout }: AdminPanelProps) {
             <ChevronRight className="hidden size-3.5 shrink-0 text-slate-300 sm:block" />
             <span className="truncate font-medium text-slate-900">{activeTab.label}</span>
           </nav>
-          <div className="ml-auto flex items-center gap-2">
-            <span className="flex size-7 items-center justify-center rounded-full bg-ink-900 text-[11px] font-bold text-white">A</span>
+          <div className="ml-auto flex items-center gap-3">
+            <button
+              type="button"
+              onClick={onLogout}
+              aria-label="Sign out"
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 text-[13px] font-medium text-slate-700 shadow-soft-sm transition-colors hover:border-danger-300 hover:bg-danger-50 hover:text-danger-700"
+            >
+              <LogOut className="size-4" />
+              <span className="hidden sm:inline">Sign out</span>
+            </button>
           </div>
         </header>
 

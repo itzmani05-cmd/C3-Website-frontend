@@ -14,8 +14,8 @@ export default function Banner({ variant, message, onDismiss, onRetry }: BannerP
     <div
       role={isSuccess ? 'status' : 'alert'}
       className={[
-        'mb-5 flex items-center justify-between gap-3 rounded-xl border px-4 py-3 text-sm font-medium',
-        isSuccess ? 'border-success-500/20 bg-success-soft text-success-600' : 'border-danger-500/20 bg-danger-soft text-danger-600',
+        'mb-5 flex items-center justify-between gap-3 rounded-xl border px-4 py-3 text-sm font-medium shadow-soft-sm',
+        isSuccess ? 'border-success-500/30 bg-success-50 text-success-700' : 'border-danger-500/30 bg-danger-50 text-danger-700',
       ].join(' ')}
     >
       <span className="flex items-center gap-2">
