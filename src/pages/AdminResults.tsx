@@ -49,7 +49,7 @@ const pctBadgeVariant = (pct: number): BadgeVariant => {
 
 type SortKey = 'date-desc' | 'date-asc' | 'score-desc' | 'score-asc' | 'pct-desc' | 'pct-asc';
 
-export interface SelectedTest {
+interface SelectedTest {
   testId: string | null;
   testName: string;
 }
