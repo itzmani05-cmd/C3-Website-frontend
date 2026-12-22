@@ -187,7 +187,7 @@ export default function Announcements() {
                   </div>
                   <p className="mt-1 whitespace-pre-wrap break-words text-sm text-slate-600">{item.message}</p>
                   <p className="mt-2 text-xs text-slate-500">
-                    {item.audience.type === 'all' ? 'All active students' : item.audience.examName} · {formatDateTime(item.publishedAt)}
+                    {item.audience.type === 'all' ? 'All active students' : item.audience.type === 'students' ? `Students who took ${item.audience.testName}` : item.audience.examName} · {formatDateTime(item.publishedAt)}
                     {item.notifyStatus === 'sent' && ` · delivered to ${item.stats.created}${item.stats.duplicates ? ` (${item.stats.duplicates} already had it)` : ''}`}
                   </p>
                 </div>

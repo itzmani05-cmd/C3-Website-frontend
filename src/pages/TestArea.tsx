@@ -41,6 +41,8 @@ export default function TestArea({ onLogout }: TestAreaProps) {
   const [resultScore, setResultScore] = useState<number | null>(null);
   const [resultMaxScore, setResultMaxScore] = useState<number | null>(null);
   const [studentName, setStudentName] = useState('');
+  const [resultsPending, setResultsPending] = useState(false);
+  const [ranking, setRanking] = useState<{ rank: number; totalRanked: number } | null>(null);
   const [activeQuestionIndex, setActiveQuestionIndex] = useState(0);
   const [syncing, setSyncing] = useState(false);
   const [online, setOnline] = useState(navigator.onLine);
@@ -196,6 +198,8 @@ export default function TestArea({ onLogout }: TestAreaProps) {
       setSelectedTestName(data.testName);
       setResultScore(typeof data.score === 'number' ? data.score : null);
       setResultMaxScore(typeof data.maxScore === 'number' && data.maxScore > 0 ? data.maxScore : null);
+      setResultsPending(!!data.resultsPending);
+      setRanking(data.rank ? { rank: data.rank, totalRanked: data.totalRanked } : null);
 
       if (data.submitted && !isResultMode) {
         navigate(`/${emailRef.current}/${tId}/result`, { replace: true });
@@ -483,6 +487,22 @@ export default function TestArea({ onLogout }: TestAreaProps) {
     );
   }
 
+  if (submitted && resultsPending) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4">
+        <div className="max-w-sm rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-soft-lg">
+          <h2 className="text-lg font-bold text-slate-900">Test Submitted</h2>
+          <p className="mt-2 text-sm text-slate-500">
+            Your answers for {selectedTestName} are saved. Your marks and rank will appear after the institute releases the results.
+          </p>
+          <button onClick={handleBackToExams} className="mt-5 w-full rounded-lg bg-brand-600 py-2.5 text-sm font-semibold text-white hover:bg-brand-700">
+            Back to Tests List
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   if (submitted) {
     return (
       <ExamResultPage
@@ -493,6 +513,8 @@ export default function TestArea({ onLogout }: TestAreaProps) {
         submittedAt={submittedAt}
         score={resultScore}
         maxScore={resultMaxScore}
+        rank={ranking?.rank}
+        totalRanked={ranking?.totalRanked}
         onBackToExams={handleBackToExams}
       />
     );

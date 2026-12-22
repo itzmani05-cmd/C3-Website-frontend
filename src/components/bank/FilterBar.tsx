@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Search, SlidersHorizontal, X } from 'lucide-react';
 import { Input } from '../ui/Field';
-import { ANSWER_TYPE_LABEL, activeFilterChips, EMPTY_FILTERS } from '../../lib/bank';
+import { ANSWER_TYPE_LABEL, QUESTION_TYPE_LABEL, activeFilterChips, EMPTY_FILTERS } from '../../lib/bank';
 import type { BankFilters } from '../../lib/bank';
 
 interface FilterBarProps {
@@ -94,6 +94,18 @@ export default function FilterBar({ filters, onChange, total, loading, leading, 
               {Object.entries(ANSWER_TYPE_LABEL).map(([value, label]) => (
                 <label key={value} className={checkClass(filters.answerType.includes(value))}>
                   <input type="checkbox" className="sr-only" checked={filters.answerType.includes(value)} onChange={() => onChange({ ...filters, answerType: toggleIn(filters.answerType, value) })} />
+                  {label}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend className="mb-2 text-xs font-bold uppercase tracking-wide text-slate-500">Question type</legend>
+            <div className="flex flex-wrap gap-2">
+              {Object.entries(QUESTION_TYPE_LABEL).map(([value, label]) => (
+                <label key={value} className={checkClass(filters.questionType.includes(value))}>
+                  <input type="checkbox" className="sr-only" checked={filters.questionType.includes(value)} onChange={() => onChange({ ...filters, questionType: toggleIn(filters.questionType, value) })} />
                   {label}
                 </label>
               ))}

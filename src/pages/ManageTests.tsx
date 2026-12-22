@@ -23,6 +23,26 @@ const backfillPatternKeys = (pattern: TestPatternPart[]): TestPatternPart[] =>
     sections: part.sections.map((section) => ({ ...section, key: section.key || genKey() })),
   }));
 
+/** A saved ISO time as the local value a datetime-local input expects. */
+const toLocalInput = (iso?: string) => {
+  if (!iso) return '';
+  const date = new Date(iso);
+  return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+};
+
+const toIso = (local: string) => (local ? new Date(local).toISOString() : null);
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** Whole days left until the closing time; empty when there is none or it has passed. */
+const toDaysLeft = (local: string) => {
+  const left = local ? new Date(local).getTime() - Date.now() : 0;
+  return left > 0 ? String(Math.ceil(left / DAY_MS)) : '';
+};
+
+/** The closing time that many days from now; empty (never closes) for a blank or zero entry. */
+const fromDays = (days: string) => (Number(days) > 0 ? toLocalInput(new Date(Date.now() + Number(days) * DAY_MS).toISOString()) : '');
+
 interface ExamTestStats {
   total: number;
   published: number;
@@ -170,6 +190,7 @@ function ExamTests({ examId, onChanged, onOpenTest }: ExamTestsProps) {
   const [newUsePattern, setNewUsePattern] = useState(false);
   const [newPattern, setNewPattern] = useState<TestPatternPart[]>([]);
   const [newDuration, setNewDuration] = useState('180');
+  const [newClosesAt, setNewClosesAt] = useState('');
 
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editName, setEditName] = useState('');
@@ -177,6 +198,7 @@ function ExamTests({ examId, onChanged, onOpenTest }: ExamTestsProps) {
   const [editUsePattern, setEditUsePattern] = useState(false);
   const [editPattern, setEditPattern] = useState<TestPatternPart[]>([]);
   const [editDuration, setEditDuration] = useState('180');
+  const [editClosesAt, setEditClosesAt] = useState('');
 
   useEffect(() => {
     fetchTests();
@@ -202,6 +224,7 @@ function ExamTests({ examId, onChanged, onOpenTest }: ExamTestsProps) {
     setNewUsePattern(false);
     setNewPattern([]);
     setNewDuration('180');
+    setNewClosesAt('');
   };
 
   const handleAddTest = async (e: FormEvent) => {
@@ -215,6 +238,7 @@ function ExamTests({ examId, onChanged, onOpenTest }: ExamTestsProps) {
         examId,
         pattern: newUsePattern ? newPattern : undefined,
         durationMinutes: Number(newDuration) || 180,
+        availableUntil: toIso(newClosesAt),
       });
       toast.success('Test added successfully.');
       resetAddForm();
@@ -232,6 +256,7 @@ function ExamTests({ examId, onChanged, onOpenTest }: ExamTestsProps) {
     setEditUsePattern(!!test.pattern && test.pattern.length > 0);
     setEditPattern(test.pattern ? backfillPatternKeys(test.pattern) : []);
     setEditDuration(String(test.durationMinutes || 180));
+    setEditClosesAt(toLocalInput(test.availableUntil));
   };
 
   const handleEditTest = async (testId: string) => {
@@ -242,6 +267,7 @@ function ExamTests({ examId, onChanged, onOpenTest }: ExamTestsProps) {
         publishToStudent: editPublish,
         pattern: editUsePattern ? editPattern : [],
         durationMinutes: Number(editDuration) || 180,
+        availableUntil: toIso(editClosesAt),
       });
       toast.success('Test updated successfully.');
       setEditingId(null);
@@ -293,7 +319,7 @@ function ExamTests({ examId, onChanged, onOpenTest }: ExamTestsProps) {
             <h3 className="text-sm font-semibold text-slate-900">Add New Test</h3>
           </div>
           <form onSubmit={handleAddTest} className="flex flex-col gap-4">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
+            <div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-end">
               <Input
                 label="Test Name"
                 placeholder="Enter test name"
@@ -310,6 +336,23 @@ function ExamTests({ examId, onChanged, onOpenTest }: ExamTestsProps) {
                 value={newDuration}
                 onChange={(e) => setNewDuration(e.target.value)}
                 wrapperClassName="w-40"
+              />
+              <Input
+                label="Availability (days)"
+                type="number"
+                min={1}
+                step={1}
+                placeholder="No limit"
+                value={toDaysLeft(newClosesAt)}
+                onChange={(e) => setNewClosesAt(fromDays(e.target.value))}
+                wrapperClassName="w-40"
+              />
+              <Input
+                label="Closes at (optional)"
+                type="datetime-local"
+                value={newClosesAt}
+                onChange={(e) => setNewClosesAt(e.target.value)}
+                wrapperClassName="w-56"
               />
               <label className="flex items-center gap-2 pb-2.5 text-sm font-medium text-slate-700">
                 <input
@@ -377,6 +420,23 @@ function ExamTests({ examId, onChanged, onOpenTest }: ExamTestsProps) {
                       value={editDuration}
                       onChange={(e) => setEditDuration(e.target.value)}
                       wrapperClassName="w-32"
+                    />
+                    <Input
+                      label="Availability (days)"
+                      type="number"
+                      min={1}
+                      step={1}
+                      placeholder="No limit"
+                      value={toDaysLeft(editClosesAt)}
+                      onChange={(e) => setEditClosesAt(fromDays(e.target.value))}
+                      wrapperClassName="w-36"
+                    />
+                    <Input
+                      label="Closes at (optional)"
+                      type="datetime-local"
+                      value={editClosesAt}
+                      onChange={(e) => setEditClosesAt(e.target.value)}
+                      wrapperClassName="w-56"
                     />
                     <label className="flex items-center gap-2 text-xs font-semibold text-slate-700">
                       <input

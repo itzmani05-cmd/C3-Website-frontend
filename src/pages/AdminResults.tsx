@@ -192,8 +192,9 @@ export default function AdminResults({ test }: { test?: SelectedTest } = {}) {
       return `"${safe.replace(/"/g, '""')}"`;
     };
     const header = ['Rank', 'Student Name', 'Email', 'Score', 'Max Score', 'Percentage', 'Correct', 'Wrong', 'Unanswered', 'Submitted At'];
-    const rows = sortedResults.map((r, i) => [
-      i + 1,
+    // The same rank students see: equal scores share it, whatever order or search the table is in.
+    const rows = sortedResults.map((r) => [
+      results.filter((other) => (other.score || 0) > (r.score || 0)).length + 1,
       r.studentName || '',
       r.studentEmail,
       r.score,

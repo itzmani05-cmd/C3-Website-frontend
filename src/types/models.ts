@@ -41,6 +41,8 @@ export interface Test {
   publishToStudent: boolean;
   pattern?: TestPatternPart[];
   durationMinutes?: number;
+  availableUntil?: string;
+  resultsReleasedAt?: string;
   createdAt?: string;
   updatedAt?: string;
 }
@@ -142,6 +144,11 @@ export interface AvailableTest {
   maxScore: number | null;
   percentage: number | null;
   totalQuestions: number | null;
+  availableUntil: string | null;
+  closed: boolean;
+  resultsPending: boolean;
+  rank: number | null;
+  totalRanked: number | null;
 }
 
 export interface TestSummary {
@@ -282,7 +289,7 @@ export interface Announcement {
   _id: string;
   title: string;
   message: string;
-  audience: { type: 'all' | 'exam'; examId: string | null; examName: string | null };
+  audience: { type: 'all' | 'exam' | 'students'; examId: string | null; examName: string | null; testName: string | null };
   status: 'published' | 'inactive';
   notifyStatus: 'pending' | 'sent' | 'failed';
   stats: { targeted: number; created: number; duplicates: number };

@@ -22,14 +22,14 @@ export default function TestSelectionPage({ availableTests, studentName, onStart
   const [pendingTest, setPendingTest] = useState<AvailableTest | null>(null);
 
   const [filter, setFilter] = useState<FilterId>('all');
-  const todo = availableTests.filter((t) => !t.submitted && !t.inProgress).length;
+  const todo = availableTests.filter((t) => !t.submitted && !t.inProgress && !t.closed).length;
   const inProgress = availableTests.filter((t) => !t.submitted && t.inProgress).length;
   const done = availableTests.filter((t) => t.submitted).length;
   const pending = todo + inProgress;
   const hour = new Date().getHours();
   const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
   const visibleTests = availableTests.filter((t) =>
-    filter === 'all' ? true : filter === 'done' ? t.submitted : filter === 'todo' ? !t.submitted : false
+    filter === 'all' ? true : filter === 'done' ? t.submitted : filter === 'todo' ? !t.submitted && (!t.closed || t.inProgress) : false
   );
 
   const handleOpen = (test: AvailableTest) => {
@@ -112,6 +112,10 @@ export default function TestSelectionPage({ availableTests, studentName, onStart
                     <span className="inline-flex items-center gap-1 rounded-full bg-success-50 px-2.5 py-0.5 text-xs font-medium text-success-700 ring-1 ring-inset ring-success-600/20">
                       <CheckCircle2 className="size-3" /> Completed
                     </span>
+                  ) : test.closed && !test.inProgress ? (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-600">
+                      <Clock className="size-3" /> Closed
+                    </span>
                   ) : test.inProgress ? (
                     <span className="inline-flex items-center gap-1 rounded-full bg-warning-soft/60 px-2.5 py-0.5 text-xs font-medium text-warning-text ring-1 ring-inset ring-warning-500/30">
                       <PlayCircle className="size-3" /> In progress
@@ -122,6 +126,14 @@ export default function TestSelectionPage({ availableTests, studentName, onStart
                     </span>
                   )}
                   <h3 className="mt-3 text-base font-semibold leading-snug text-slate-900 sm:text-lg">{test.name}</h3>
+                  {!test.submitted && test.availableUntil && (
+                    <p className="mt-2 text-xs text-slate-500">
+                      {test.closed ? 'Closed on' : 'Closes on'} {new Date(test.availableUntil).toLocaleString()}
+                    </p>
+                  )}
+                  {test.submitted && test.resultsPending && (
+                    <p className="mt-3 text-sm text-slate-500">Submitted. Results are not released yet.</p>
+                  )}
                   {!test.submitted && (
                     <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs font-medium text-slate-500">
                       <span className="inline-flex items-center gap-1">
@@ -132,7 +144,7 @@ export default function TestSelectionPage({ availableTests, studentName, onStart
                       </span>
                     </div>
                   )}
-                  {test.submitted && (
+                  {test.submitted && !test.resultsPending && (
                     <div className="mt-3">
                       <div className="flex items-baseline justify-between text-sm">
                         <span className="text-slate-500">
@@ -143,17 +155,26 @@ export default function TestSelectionPage({ availableTests, studentName, onStart
                       <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-slate-100" role="progressbar" aria-valuenow={Number(test.percentage) || 0} aria-valuemin={0} aria-valuemax={100}>
                         <div className="h-full rounded-full bg-success-500" style={{ width: `${Math.min(100, Number(test.percentage) || 0)}%` }} />
                       </div>
+                      {test.rank && (
+                        <p className="mt-2 text-sm font-semibold text-brand-700">
+                          Rank {test.rank} out of {test.totalRanked} students
+                        </p>
+                      )}
                     </div>
                   )}
                 </div>
                 <button
                   onClick={() => handleOpen(test)}
+                  disabled={test.submitted ? test.resultsPending : test.closed && !test.inProgress}
                   className={[
+                    'disabled:pointer-events-none disabled:opacity-50',
                     'mt-5 flex min-h-11 items-center justify-center gap-1.5 rounded-lg text-sm font-semibold transition active:scale-[0.98]',
                     test.submitted ? 'border border-slate-300 bg-white text-slate-700 shadow-soft-sm hover:bg-slate-50' : 'bg-gradient-to-b from-brand-500 to-brand-600 text-white shadow-soft-sm hover:from-brand-600 hover:to-brand-700',
                   ].join(' ')}
                 >
-                  {test.submitted ? 'View result' : test.inProgress ? 'Resume test' : 'Start test'} <ChevronRight className="size-4" />
+                  {test.submitted
+                    ? test.resultsPending ? 'Awaiting results' : 'View result'
+                    : test.inProgress ? 'Resume test' : test.closed ? 'Test closed' : 'Start test'} <ChevronRight className="size-4" />
                 </button>
               </div>
             ))}

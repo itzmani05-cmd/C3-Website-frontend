@@ -16,6 +16,9 @@ interface ResultScoreCardProps {
   score?: number | null;
   maxScore?: number | null;
   submittedAt: string | null;
+  /** Position among everyone who took the test; present once results are released. */
+  rank?: number | null;
+  totalRanked?: number | null;
   onBack: () => void;
 }
 
@@ -29,7 +32,7 @@ const tierFor = (pct: number) =>
         : { label: 'Needs Improvement', className: 'bg-danger-500/25 text-red-100' };
 
 /** The headline result: percentage, tier, a correct / wrong / unanswered bar and the counts. */
-export default function ResultScoreCard({ testName, studentEmail, tally, score, maxScore, submittedAt, onBack }: ResultScoreCardProps) {
+export default function ResultScoreCard({ testName, studentEmail, tally, score, maxScore, submittedAt, rank, totalRanked, onBack }: ResultScoreCardProps) {
   const { correct, wrong, unanswered, total } = tally;
   const weighted = typeof score === 'number' && typeof maxScore === 'number' && maxScore > 0;
   const pct = weighted ? (score / maxScore) * 100 : total > 0 ? (correct / total) * 100 : 0;
@@ -57,6 +60,11 @@ export default function ResultScoreCard({ testName, studentEmail, tally, score, 
         <div className="mt-6">
           <div className="font-heading text-5xl font-extrabold">{pct.toFixed(2)}%</div>
           <div className="mt-1 text-sm text-white/80">{scoreLabel}</div>
+          {rank && (
+            <div className="mt-2 text-lg font-bold">
+              Rank {rank} out of {totalRanked} students
+            </div>
+          )}
           <span className={['mt-3 inline-flex items-center rounded-full px-3 py-1 text-xs font-bold', tier.className].join(' ')}>{tier.label}</span>
         </div>
 

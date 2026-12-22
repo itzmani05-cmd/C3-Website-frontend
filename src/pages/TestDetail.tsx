@@ -1,5 +1,9 @@
 import { lazy, Suspense, useState } from 'react';
-import { ArrowLeft, ClipboardList, FileCheck2, HelpCircle } from 'lucide-react';
+import { ArrowLeft, ClipboardList, FileCheck2, HelpCircle, Send } from 'lucide-react';
+import { toast } from 'react-toastify';
+import api from '../api';
+import { useModal } from '../components/ui';
+import Button from '../components/ui/Button';
 import Badge from '../components/ui/Badge';
 import { LoadingState } from '../components/ui/Spinner';
 import type { Test } from '../types/models';
@@ -13,6 +17,30 @@ type View = 'questions' | 'results';
 export default function TestDetail({ test, onBack }: { test: Test; onBack: () => void }) {
   const [view, setView] = useState<View>('questions');
   const [questionCount, setQuestionCount] = useState<number | null>(null);
+  const { showConfirm } = useModal();
+  const [releasedAt, setReleasedAt] = useState(test.resultsReleasedAt);
+  const [releasing, setReleasing] = useState(false);
+  const closesAt = test.availableUntil ? new Date(test.availableUntil) : null;
+  const closed = !!closesAt && closesAt.getTime() <= Date.now();
+
+  const releaseResults = async () => {
+    const confirmed = await showConfirm(
+      `Release results for "${test.name}"?\n\nEvery student who took it will see their marks, answers and rank, and will get an announcement in the app.`,
+      { title: 'Release Results', confirmText: 'Release' }
+    );
+    if (!confirmed) return;
+    setReleasing(true);
+    try {
+      const { data } = await api.post(`/api/exam/admin/tests/${test._id}/release`);
+      setReleasedAt(data.resultsReleasedAt);
+      toast.success(`Results released to ${data.studentsRanked} student${data.studentsRanked === 1 ? '' : 's'}.`);
+      if (data.announcementSent === false) toast.warn('The announcement was not sent. Check Announcements and use "Resend".');
+    } catch (err: any) {
+      toast.error(err.response?.data?.message || 'Failed to release results.');
+    } finally {
+      setReleasing(false);
+    }
+  };
 
   const tabs: { key: View; label: string; icon: typeof HelpCircle }[] = [
     { key: 'questions', label: questionCount === null ? 'Questions' : `Questions (${questionCount})`, icon: HelpCircle },
@@ -42,6 +70,23 @@ export default function TestDetail({ test, onBack }: { test: Test; onBack: () =>
           </div>
         </div>
       </div>
+
+      {closesAt && (
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-5 py-4 shadow-soft-sm">
+          <p className="text-sm text-slate-600">
+            {releasedAt
+              ? `Results released on ${new Date(releasedAt).toLocaleString()}. Students can see their marks and rank.`
+              : closed
+                ? `Test closed on ${closesAt.toLocaleString()}. Students cannot see results until you release them.`
+                : `Test closes on ${closesAt.toLocaleString()}. You can release results after that.`}
+          </p>
+          {!releasedAt && (
+            <Button onClick={releaseResults} disabled={!closed || releasing} icon={<Send className="size-3.5" />}>
+              Release results
+            </Button>
+          )}
+        </div>
+      )}
 
       <div role="tablist" aria-label="Test details" className="mb-6 inline-flex rounded-xl border border-slate-200 bg-white p-1 shadow-soft-sm">
         {tabs.map(({ key, label, icon: Icon }) => {

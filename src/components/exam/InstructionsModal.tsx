@@ -53,6 +53,12 @@ export default function InstructionsModal({ test, onConfirm, onCancel }: Instruc
           close the page or lose connection.
         </li>
         <li>When time runs out, your test is submitted automatically.</li>
+        {test.availableUntil && (
+          <li>
+            <strong className="text-slate-800">This test closes on {new Date(test.availableUntil).toLocaleString()}.</strong> It is submitted
+            then, even if you have time left. Your marks and rank appear after the institute releases the results.
+          </li>
+        )}
         <li>Your answers are saved as you go. If you get disconnected, they sync when you are back online.</li>
         <li>Questions marked "select all that apply" need every correct option ticked to score.</li>
         <li>{negativeText}</li>

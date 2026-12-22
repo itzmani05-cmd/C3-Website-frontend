@@ -14,6 +14,8 @@ interface ExamResultPageProps {
   submittedAt: string | null;
   score?: number | null;
   maxScore?: number | null;
+  rank?: number | null;
+  totalRanked?: number | null;
   onBackToExams: () => void;
 }
 
@@ -24,7 +26,7 @@ const JUMP_TONES: Record<AnswerStatus, string> = {
 };
 
 /** A student's submitted test: the score card, a question jump grid and every question reviewed. */
-export default function ExamResultPage({ selectedTestName, studentEmail, questions, answers, submittedAt, score, maxScore, onBackToExams }: ExamResultPageProps) {
+export default function ExamResultPage({ selectedTestName, studentEmail, questions, answers, submittedAt, score, maxScore, rank, totalRanked, onBackToExams }: ExamResultPageProps) {
   const reviewed = questions.map((question) => {
     const answer = answers[question._id.toString()];
     const status: AnswerStatus = !answer ? 'unanswered' : isAnswerCorrect(question, answer) ? 'correct' : 'incorrect';
@@ -47,6 +49,8 @@ export default function ExamResultPage({ selectedTestName, studentEmail, questio
               score={score}
               maxScore={maxScore}
               submittedAt={submittedAt}
+              rank={rank}
+              totalRanked={totalRanked}
               onBack={onBackToExams}
             />
 

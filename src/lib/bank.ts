@@ -90,6 +90,7 @@ export interface BankFilters {
   yearFrom: string;
   yearTo: string;
   answerType: string[];
+  questionType: string[];
   marks: string[];
   hasImage: boolean;
   missingExplanation: boolean;
@@ -101,6 +102,7 @@ export const EMPTY_FILTERS: BankFilters = {
   yearFrom: '',
   yearTo: '',
   answerType: [],
+  questionType: [],
   marks: [],
   hasImage: false,
   missingExplanation: false,
@@ -114,6 +116,7 @@ export function filtersToParams(f: BankFilters): Record<string, string> {
   if (f.yearFrom) p.yearFrom = f.yearFrom;
   if (f.yearTo) p.yearTo = f.yearTo;
   if (f.answerType.length) p.answerType = f.answerType.join(',');
+  if (f.questionType.length) p.questionType = f.questionType.join(',');
   if (f.marks.length) p.marks = f.marks.join(',');
   if (f.hasImage) p.hasImage = '1';
   if (f.missingExplanation) p.missingExplanation = '1';
@@ -122,7 +125,7 @@ export function filtersToParams(f: BankFilters): Record<string, string> {
 }
 
 // Short keys keep the address bar readable: ?q=…&y1=2015&y2=2020&type=numerical&marks=2&img=1&noexp=1&range=1
-const URL_KEYS = ['q', 'y1', 'y2', 'type', 'marks', 'img', 'noexp', 'range'] as const;
+const URL_KEYS = ['q', 'y1', 'y2', 'type', 'qtype', 'marks', 'img', 'noexp', 'range'] as const;
 
 export function filtersFromSearch(sp: URLSearchParams): BankFilters {
   const list = (key: string) => (sp.get(key) ? sp.get(key)!.split(',').filter(Boolean) : []);
@@ -131,6 +134,7 @@ export function filtersFromSearch(sp: URLSearchParams): BankFilters {
     yearFrom: sp.get('y1') ?? '',
     yearTo: sp.get('y2') ?? '',
     answerType: list('type'),
+    questionType: list('qtype'),
     marks: list('marks'),
     hasImage: sp.get('img') === '1',
     missingExplanation: sp.get('noexp') === '1',
@@ -145,6 +149,7 @@ export function filtersToSearchPatch(f: BankFilters): Record<string, string | nu
   if (f.yearFrom) patch.y1 = f.yearFrom;
   if (f.yearTo) patch.y2 = f.yearTo;
   if (f.answerType.length) patch.type = f.answerType.join(',');
+  if (f.questionType.length) patch.qtype = f.questionType.join(',');
   if (f.marks.length) patch.marks = f.marks.join(',');
   if (f.hasImage) patch.img = '1';
   if (f.missingExplanation) patch.noexp = '1';
@@ -153,6 +158,13 @@ export function filtersToSearchPatch(f: BankFilters): Record<string, string | nu
 }
 
 export const ANSWER_TYPE_LABEL: Record<string, string> = { single: 'Single', multiple: 'Multiple', numerical: 'Numerical' };
+
+export const QUESTION_TYPE_LABEL: Record<string, string> = {
+  match: 'Match the following',
+  assertion: 'Assertion & reason',
+  statement: 'Statements',
+  other: 'Other MCQ',
+};
 
 interface FilterChip {
   key: string;
@@ -169,6 +181,9 @@ export function activeFilterChips(f: BankFilters): FilterChip[] {
   }
   f.answerType.forEach((t) =>
     chips.push({ key: `type-${t}`, label: ANSWER_TYPE_LABEL[t] ?? t, clear: (x) => ({ ...x, answerType: x.answerType.filter((v) => v !== t) }) })
+  );
+  f.questionType.forEach((t) =>
+    chips.push({ key: `qtype-${t}`, label: QUESTION_TYPE_LABEL[t] ?? t, clear: (x) => ({ ...x, questionType: x.questionType.filter((v) => v !== t) }) })
   );
   f.marks.forEach((m) =>
     chips.push({ key: `marks-${m}`, label: `${m} mark${m === '1' ? '' : 's'}`, clear: (x) => ({ ...x, marks: x.marks.filter((v) => v !== m) }) })
