@@ -1,18 +1,27 @@
 import { useEffect, useState } from 'react';
 import RowMenu from '../components/ui/RowMenu';
 import type { FormEvent } from 'react';
-import { KeyRound, Pencil, Plus, Search, Trash2, UserCheck, UserX, Users } from 'lucide-react';
+import { KeyRound, Pencil, Plus, Search, SlidersHorizontal, Trash2, Users } from 'lucide-react';
 import { toast } from 'react-toastify';
 import api from '../api';
 import { Pagination, useModal, usePagination } from '../components/ui';
 import Button from '../components/ui/Button';
 import Card from '../components/ui/Card';
-import StatCard from '../components/ui/StatCard';
 import { Input, Select } from '../components/ui/Field';
 import Badge from '../components/ui/Badge';
 import { LoadingState } from '../components/ui/Spinner';
 import EmptyState from '../components/ui/EmptyState';
 import type { Exam, StudentUser, UserStatus } from '../types/models';
+
+// Shared by the column headings and every row so they line up.
+const ROW_GRID = 'grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_6rem_2.5rem]';
+
+const STATUS_TABS: { value: '' | UserStatus; label: string }[] = [
+  { value: '', label: 'All' },
+  { value: 'active', label: 'Active' },
+  { value: 'inactive', label: 'Inactive' },
+  { value: 'blocked', label: 'Blocked' },
+];
 
 const getApiConfig = () => ({
   headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
@@ -37,6 +46,10 @@ export default function ManageStudents() {
   const [editExamIds, setEditExamIds] = useState<string[]>([]);
   const [editPassword, setEditPassword] = useState('');
   const [searchTerm, setSearchTerm] = useState('');
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [statusFilter, setStatusFilter] = useState<'' | UserStatus>('');
+  // An exam id, 'none' for students with no exam, or '' for everyone.
+  const [examFilter, setExamFilter] = useState('');
 
   useEffect(() => {
     fetchStudents();
@@ -148,16 +161,24 @@ export default function ManageStudents() {
   };
 
   const searchLower = searchTerm.trim().toLowerCase();
-  const filteredStudents = searchLower
-    ? students.filter((s) => s.name?.toLowerCase().includes(searchLower) || s.email?.toLowerCase().includes(searchLower))
-    : students;
-  const studentsPage = usePagination(filteredStudents, undefined, [searchTerm]);
+  const filteredStudents = students.filter((s) => {
+    if (searchLower && !s.name?.toLowerCase().includes(searchLower) && !s.email?.toLowerCase().includes(searchLower)) return false;
+    if (statusFilter && (s.status || 'active') !== statusFilter) return false;
+    if (examFilter === 'none') return !s.examIds?.length;
+    return !examFilter || !!s.examIds?.some((exam) => exam._id === examFilter);
+  });
+  const clearFilters = () => {
+    setSearchTerm('');
+    setStatusFilter('');
+    setExamFilter('');
+  };
+  const studentsPage = usePagination(filteredStudents, undefined, [searchTerm, statusFilter, examFilter]);
 
   return (
     <div className="mx-auto w-full max-w-5xl xl:max-w-6xl 2xl:max-w-7xl">
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3.5">
-          <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-brand-100 text-brand-600">
+          <span className="hidden size-11 shrink-0 items-center justify-center rounded-2xl bg-brand-100 text-brand-600 sm:flex">
             <Users className="size-5" />
           </span>
           <div>
@@ -169,25 +190,6 @@ export default function ManageStudents() {
           Add Student
         </Button>
       </div>
-
-      {!loading && students.length > 0 && (
-        <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
-          <StatCard icon={<Users className="size-4" />} value={students.length} label="Total students" />
-          <StatCard
-            icon={<UserCheck className="size-4" />}
-            value={students.filter((s) => s.status === 'active' || !s.status).length}
-            label="Active"
-            tone="success"
-          />
-          <StatCard
-            icon={<UserX className="size-4" />}
-            value={students.filter((s) => s.status && s.status !== 'active').length}
-            label="Inactive / Blocked"
-            tone="danger"
-            className="col-span-2 sm:col-span-1"
-          />
-        </div>
-      )}
 
       {isAdding && (
         <Card className="mb-6 p-5">
@@ -231,39 +233,115 @@ export default function ManageStudents() {
       )}
 
       {!loading && students.length > 0 && (
-        <Input
-          leadingIcon={<Search className="size-4" />}
-          placeholder="Search by student name or email..."
-          value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value)}
-          wrapperClassName="mb-4"
-        />
+        <Card className="mb-4">
+          <div className="no-scrollbar flex justify-between overflow-x-auto border-b border-slate-200 px-1 sm:justify-start sm:gap-1 sm:px-3" role="group" aria-label="Filter by status">
+            {STATUS_TABS.map(({ value, label }) => {
+              const active = statusFilter === value;
+              const count = value ? students.filter((st) => (st.status || 'active') === value).length : students.length;
+              return (
+                <button
+                  key={label}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setStatusFilter(value)}
+                  className={[
+                    '-mb-px flex shrink-0 items-center gap-1.5 border-b-2 px-1.5 py-3 text-[13px] font-semibold transition-colors sm:gap-2 sm:px-3 sm:text-sm',
+                    active ? 'border-brand-600 text-brand-700' : 'border-transparent text-slate-500 hover:text-slate-800',
+                  ].join(' ')}
+                >
+                  {label}
+                  <span className={['rounded-full px-1.5 text-xs tabular-nums sm:px-2', active ? 'bg-brand-100 text-brand-700' : 'bg-slate-100 text-slate-500'].join(' ')}>
+                    {count}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="flex gap-2 p-3">
+            <Input
+              leadingIcon={<Search className="size-4" />}
+              placeholder="Search by name or email..."
+              aria-label="Search students"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              wrapperClassName="min-w-0 flex-1"
+            />
+            <Button
+              variant="secondary"
+              onClick={() => setFiltersOpen((open) => !open)}
+              aria-expanded={filtersOpen}
+              aria-label="Filters"
+              icon={<SlidersHorizontal className="size-4" />}
+            >
+              <span className="max-sm:hidden">Filters</span>
+              {examFilter && <span className="rounded-full bg-brand-600 px-1.5 text-[11px] font-bold text-white">1</span>}
+            </Button>
+          </div>
+
+          {filtersOpen && (
+            <div className="border-t border-slate-100 p-3">
+              <Select label="Exam" value={examFilter} onChange={(e) => setExamFilter(e.target.value)} wrapperClassName="sm:max-w-sm">
+                <option value="">All exams</option>
+                {exams.map((exam) => (
+                  <option key={exam._id} value={exam._id}>
+                    {exam.name}
+                  </option>
+                ))}
+                <option value="none">No exam assigned</option>
+              </Select>
+            </div>
+          )}
+
+          {(searchTerm || statusFilter || examFilter) && (
+            <div className="flex items-center justify-between gap-3 border-t border-slate-100 px-4 py-2 text-sm text-slate-500">
+              <p>
+                {filteredStudents.length} of {students.length} students
+              </p>
+              <button type="button" onClick={clearFilters} className="font-semibold text-brand-600 hover:text-brand-700">
+                Clear filters
+              </button>
+            </div>
+          )}
+        </Card>
       )}
 
       {loading && <LoadingState message="Loading students..." />}
 
       {!loading && students.length > 0 && filteredStudents.length === 0 && (
-        <p className="py-8 text-center text-sm text-slate-500">No students match "{searchTerm}".</p>
+        <p className="py-8 text-center text-sm text-slate-500">
+          No students match your search or filters.{' '}
+          <button type="button" onClick={clearFilters} className="font-semibold text-brand-600 hover:text-brand-700">
+            Clear
+          </button>
+        </p>
       )}
 
       {!loading && students.length === 0 && (
         <EmptyState title="No students found." description="Add your first student to get started!" />
       )}
 
-      <div className="flex flex-col gap-3">
-        {studentsPage.pageItems.map((student) => {
-          const isEditing = editingId === student._id;
-          const isActive = student.status === 'active' || !student.status;
-          const initial = (student.name || student.email || '?').trim().charAt(0).toUpperCase();
+      {studentsPage.pageItems.length > 0 && (
+        <Card>
+          <div className={`${ROW_GRID} hidden rounded-t-xl border-b border-slate-200 bg-slate-50 px-5 py-2.5 text-xs font-semibold uppercase tracking-wide text-slate-500 md:grid`}>
+            <span>Student</span>
+            <span>Exams</span>
+            <span>Status</span>
+            <span className="sr-only">Actions</span>
+          </div>
+          <ul className="divide-y divide-slate-100">
+            {studentsPage.pageItems.map((student) => {
+              const isEditing = editingId === student._id;
+              const isActive = student.status === 'active' || !student.status;
+              const initial = (student.name || student.email || '?').trim().charAt(0).toUpperCase();
+              const statusBadge = (
+                <Badge variant={isActive ? 'success' : 'danger'} className="capitalize">
+                  {student.status || 'active'}
+                </Badge>
+              );
 
-          return (
-            <Card
-              key={student._id}
-              className={[
-                'flex flex-col gap-3 border-l-4 px-5 py-4 transition-shadow hover:shadow-soft-md',
-                isActive ? 'border-l-success-500' : 'border-l-danger-500',
-              ].join(' ')}
-            >
+              return (
+                <li key={student._id} className="px-4 py-3 transition-colors last:rounded-b-xl hover:bg-slate-50/70 sm:px-5">
               {isEditing ? (
                 <div className="flex flex-col gap-3">
                   <div className="flex flex-wrap items-center gap-3">
@@ -299,33 +377,34 @@ export default function ManageStudents() {
                   <ExamCheckboxes exams={exams} selectedIds={editExamIds} onToggle={(id) => setEditExamIds(toggleExamId(editExamIds, id))} />
                 </div>
               ) : (
-                <div className="flex flex-wrap items-center gap-4">
-                  <div className="flex size-11 shrink-0 items-center justify-center rounded-full bg-brand-100 text-base font-bold text-brand-700">
-                    {initial}
-                  </div>
-
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-base font-semibold text-slate-900">{student.name || 'Unnamed Student'}</span>
-                      <Badge variant={isActive ? 'success' : 'danger'} className="capitalize">
-                        {student.status || 'active'}
-                      </Badge>
+                <div className={`${ROW_GRID} grid`}>
+                  <div className="flex min-w-0 items-center gap-3">
+                    <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-brand-100 text-sm font-bold text-brand-700">
+                      {initial}
                     </div>
-                    <p className="mt-0.5 truncate text-sm text-slate-500">{student.email}</p>
-                    {(student.examIds || []).length > 0 && (
-                      <div className="mt-2 flex flex-wrap gap-1.5">
-                        {(student.examIds || []).map((exam) => (
-                          <Badge key={exam._id} variant="brand">
-                            {exam.name}
-                          </Badge>
-                        ))}
-                      </div>
-                    )}
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-semibold text-slate-900">{student.name || 'Unnamed Student'}</p>
+                      <p className="truncate text-[13px] text-slate-500" title={student.email}>
+                        {student.email}
+                      </p>
+                    </div>
                   </div>
 
-                  <div className="flex shrink-0 gap-2">
+                  {/* On phones the exams and status sit under the name; from md up they are their own columns. */}
+                  <div className="col-span-full row-start-2 flex flex-wrap items-center gap-1.5 pl-12 md:col-span-1 md:col-start-2 md:row-start-1 md:pl-0">
+                    <span className="md:hidden">{statusBadge}</span>
+                    {(student.examIds || []).map((exam) => (
+                      <Badge key={exam._id} variant="brand" className="whitespace-normal!">
+                        {exam.name}
+                      </Badge>
+                    ))}
+                    {!student.examIds?.length && <span className="text-xs text-slate-400">No exam</span>}
+                  </div>
+
+                  <div className="hidden md:block">{statusBadge}</div>
+
+                  <div className="col-start-2 row-start-1 justify-self-end md:col-start-4">
                     <RowMenu
-                      withLabel
                       items={[
                         { label: 'Edit student', icon: Pencil, onSelect: () => startEdit(student) },
                         { label: 'Delete student', icon: Trash2, danger: true, onSelect: () => handleDeleteStudent(student._id, student.name || student.email) },
@@ -334,10 +413,12 @@ export default function ManageStudents() {
                   </div>
                 </div>
               )}
-            </Card>
-          );
-        })}
-      </div>
+                </li>
+              );
+            })}
+          </ul>
+        </Card>
+      )}
       <Pagination
         page={studentsPage.page}
         totalPages={studentsPage.totalPages}

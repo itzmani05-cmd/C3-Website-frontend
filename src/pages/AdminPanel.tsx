@@ -285,7 +285,7 @@ export default function AdminPanel({ onLogout }: AdminPanelProps) {
               <ActiveComponent key={activeTab.slug} />
             </Suspense>
           </div>
-          <AppFooter area="Admin console" className="-mx-4 sm:-mx-6 lg:-mx-8" />
+          <AppFooter compact area="Admin console" className="-mx-4 sm:-mx-6 lg:-mx-8" />
         </main>
       </div>
     </div>

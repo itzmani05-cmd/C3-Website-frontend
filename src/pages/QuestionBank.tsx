@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { FileDown, ListTree, MoveRight, Plus, Trash2 } from 'lucide-react';
+import { FileDown, ListTree, MoveRight, Plus, Trash2, BookCheck, Library } from 'lucide-react';
 import { toast } from 'react-toastify';
 import api from '../api';
 import { buildPayload, EMPTY_FILTERS, EMPTY_QUESTION, errorMessage, filtersFromSearch, filtersToSearchPatch, validateQuestion } from '../lib/bank';
@@ -205,7 +205,7 @@ export default function QuestionBank({
   // ----- render -----
 
   const shell = 'mx-auto w-full max-w-5xl xl:max-w-6xl 2xl:max-w-7xl';
-  const pageHeader = <PageHeader title={title} description={description} />;
+  const pageHeader = <PageHeader icon={basePath.includes('practice') ? <BookCheck /> : <Library />} title={title} description={description} />;
 
   if (loadingExams || (curriculumLoading && curriculum.length === 0)) {
     return <div className={shell}>{pageHeader}<LoadingState message="Loading curriculum..." /></div>;

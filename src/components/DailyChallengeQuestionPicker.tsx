@@ -19,6 +19,7 @@ interface DailyChallengeQuestionPickerProps {
   examId: string;
   selected: string[];
   onChange: (ids: string[]) => void;
+  /** Upper limit on how many can be picked; no limit when omitted. */
   max?: number;
 }
 
@@ -28,7 +29,7 @@ interface DraftSelection {
   subtopicId: string;
 }
 
-export default function DailyChallengeQuestionPicker({ examId, selected, onChange, max = 5 }: DailyChallengeQuestionPickerProps) {
+export default function DailyChallengeQuestionPicker({ examId, selected, onChange, max }: DailyChallengeQuestionPickerProps) {
   const [curriculum, setCurriculum] = useState<CurriculumTree>([]);
   const [unitId, setUnitId] = useState('');
   const [topicId, setTopicId] = useState('');
@@ -85,7 +86,7 @@ export default function DailyChallengeQuestionPicker({ examId, selected, onChang
   const selectedTopic = topics.find((t) => t._id === topicId);
   const subtopics = selectedTopic ? selectedTopic.subtopics : [];
 
-  const isFull = selected.length >= max;
+  const isFull = max !== undefined && selected.length >= max;
 
   const removeQuestion = (id: string) => {
     onChange(selected.filter((qId) => qId !== id));
@@ -258,8 +259,8 @@ export default function DailyChallengeQuestionPicker({ examId, selected, onChang
     <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between">
         <h4 className="text-sm font-semibold text-slate-900">Challenge Questions</h4>
-        <Badge variant={selected.length === max ? 'success' : 'brand'}>
-          {selected.length} / {max} Questions Selected
+        <Badge variant={selected.length > 0 ? 'success' : 'brand'}>
+          {selected.length} {selected.length === 1 ? 'Question' : 'Questions'} Selected
         </Badge>
       </div>
 
@@ -320,7 +321,7 @@ export default function DailyChallengeQuestionPicker({ examId, selected, onChang
         </Card>
       )}
 
-      <div role="tablist" aria-label="Where to add questions from" className="inline-flex self-start rounded-lg border border-slate-200 bg-slate-50 p-1">
+      <div role="tablist" aria-label="Where to add questions from" className="flex w-full rounded-lg sm:w-auto sm:self-start border border-slate-200 bg-slate-50 p-1">
         {(
           [
             ['bank', 'From Question Bank', Library],
@@ -335,11 +336,11 @@ export default function DailyChallengeQuestionPicker({ examId, selected, onChang
             aria-selected={source === value}
             onClick={() => setSource(value)}
             className={[
-              'inline-flex items-center gap-1.5 rounded-md px-3.5 py-1.5 text-sm font-semibold transition-colors',
+              'inline-flex flex-1 items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-[13px] font-semibold transition-colors sm:flex-none sm:px-3.5 sm:text-sm',
               source === value ? 'bg-white text-brand-700 shadow-soft-sm' : 'text-slate-500 hover:text-slate-700',
             ].join(' ')}
           >
-            <Icon className="size-3.5" /> {label}
+            <Icon className="size-3.5 max-sm:hidden" /> {label}
           </button>
         ))}
       </div>

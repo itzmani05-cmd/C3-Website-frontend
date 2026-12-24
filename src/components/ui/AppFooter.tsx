@@ -10,6 +10,8 @@ interface AppFooterProps {
   /** Classes for the inner container; defaults to the standard page width. */
   containerClassName?: string;
   className?: string;
+  /** Only the copyright bar, for working screens where the brand block would be in the way. */
+  compact?: boolean;
 }
 
 /** Compact dark site footer: brand, a short description and support, with a copyright and developer-credit bar. */
@@ -18,6 +20,7 @@ export default function AppFooter({
   help,
   containerClassName = 'mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8 2xl:max-w-7xl',
   className = '',
+  compact = false,
 }: AppFooterProps) {
   const year = new Date().getFullYear();
 
@@ -29,7 +32,7 @@ export default function AppFooter({
       <div aria-hidden="true" className="absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent via-brand-500/60 to-transparent" />
 
       <div className={['relative', containerClassName].join(' ')}>
-        <div className="flex flex-col gap-3 py-5 lg:flex-row lg:items-center lg:justify-between">
+        {!compact && <div className="flex flex-col gap-3 py-5 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex items-start gap-2.5">
             <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-white">
               <img src="/C3AppLogo-128.png" alt="" className="size-6 object-contain" />
@@ -49,9 +52,9 @@ export default function AppFooter({
               <span>{help}</span>
             </p>
           )}
-        </div>
+        </div>}
 
-        <div className="flex flex-col gap-2 border-t border-white/10 py-3 text-xs text-slate-400 sm:flex-row sm:items-center sm:justify-between">
+        <div className={['flex flex-col gap-2 py-3 text-xs text-slate-400 sm:flex-row sm:items-center sm:justify-between', compact ? '' : 'border-t border-white/10'].join(' ')}>
           <p>
             © {year} C³ Institute. All rights reserved. <span className="text-slate-600">·</span> {area}
           </p>

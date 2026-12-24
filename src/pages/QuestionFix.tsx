@@ -1,5 +1,5 @@
 import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
-import { FileDown, Library, ListTree, Plus, Search, Trash2 } from 'lucide-react';
+import { FileDown, Library, ListTree, Plus, Search, Trash2, Wrench } from 'lucide-react';
 import { toast } from 'react-toastify';
 import api from '../api';
 import { detectQuestionType } from '../lib/helpers';
@@ -398,7 +398,7 @@ export default function QuestionFix() {
   const subtopicsList = selectedTopicObj ? selectedTopicObj.subtopics : [];
 
   const shell = 'mx-auto w-full max-w-5xl xl:max-w-6xl 2xl:max-w-7xl';
-  const pageHeader = <PageHeader title="Question Fixer" description="Review, edit, and clean up existing questions" />;
+  const pageHeader = <PageHeader icon={<Wrench />} title="Question Fixer" description="Review, edit, and clean up existing questions" />;
 
   const handleSelectTopic = (id: string) => {
     const unit = curriculum.find((u) => u.topics.some((t) => t._id === id));

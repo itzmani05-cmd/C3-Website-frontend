@@ -288,12 +288,12 @@ export default function DailyChallengeAdmin() {
 
   const pageHeader = (
     <div className="mb-6 flex items-center gap-3.5">
-      <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-brand-100 text-brand-600">
+      <span className="hidden size-11 shrink-0 items-center justify-center rounded-2xl bg-brand-100 text-brand-600 sm:flex">
         <Trophy className="size-5" />
       </span>
       <div>
         <h1 className="font-heading text-2xl font-bold text-slate-900">C3 Daily Challenge</h1>
-        <p className="mt-0.5 text-sm text-slate-500">Curate the 5-question daily challenge for the mobile app</p>
+        <p className="mt-0.5 text-sm text-slate-500">Curate the daily challenge for the mobile app</p>
       </div>
     </div>
   );

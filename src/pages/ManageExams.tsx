@@ -134,7 +134,7 @@ export default function ManageExams() {
     <div className="mx-auto w-full max-w-5xl xl:max-w-6xl 2xl:max-w-7xl">
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3.5">
-          <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-brand-100 text-brand-600">
+          <span className="hidden size-11 shrink-0 items-center justify-center rounded-2xl bg-brand-100 text-brand-600 sm:flex">
             <GraduationCap className="size-5" />
           </span>
           <div>
@@ -148,7 +148,7 @@ export default function ManageExams() {
       </div>
 
       {!loading && exams.length > 0 && (
-        <div className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <div className="mb-6 grid grid-cols-3 gap-2 sm:gap-3">
           <StatCard icon={<GraduationCap className="size-4" />} value={exams.length} label="Total exams" />
           <StatCard icon={<BookOpen className="size-4" />} value={totalUnits} label="Total units" />
           <StatCard icon={<ListTree className="size-4" />} value={totalTopics} label="Total topics" />
@@ -224,7 +224,7 @@ export default function ManageExams() {
                     <button
                       type="button"
                       onClick={() => setExpandedExamId(isExpanded ? null : exam._id)}
-                      className="flex min-w-0 flex-1 items-center gap-3 text-left"
+                      className="flex min-w-0 basis-full items-center gap-3 text-left sm:flex-1 sm:basis-0"
                     >
                       <span className="flex size-6 shrink-0 items-center justify-center rounded-md text-slate-400 transition-colors hover:bg-black/5 hover:text-slate-600">
                         {isExpanded ? <ChevronDown className="size-4" /> : <ChevronRight className="size-4" />}
@@ -233,13 +233,13 @@ export default function ManageExams() {
                         <GraduationCap className="size-5" />
                       </span>
                       <div className="min-w-0">
-                        <p className="truncate font-heading text-base font-bold text-slate-900">{exam.name}</p>
+                        <p className="break-words font-heading text-base font-bold text-slate-900">{exam.name}</p>
                         <p className="text-xs text-slate-500">
                           {stats ? `${stats.units} ${stats.units === 1 ? 'Unit' : 'Units'} · ${stats.topics} ${stats.topics === 1 ? 'Topic' : 'Topics'}` : 'Loading stats…'}
                         </p>
                       </div>
                     </button>
-                    <div className="flex shrink-0 gap-2">
+                    <div className="ml-auto flex shrink-0 gap-2">
                       <Button
                         size="sm"
                         variant={isExpanded ? 'primary' : 'secondary'}

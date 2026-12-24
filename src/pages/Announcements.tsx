@@ -123,7 +123,7 @@ export default function Announcements() {
 
   return (
     <div className="mx-auto w-full max-w-5xl xl:max-w-6xl">
-      <PageHeader title="Announcements" description="Send a notification to students' phones and their in-app notification list" />
+      <PageHeader icon={<Megaphone />} title="Announcements" description="Send a notification to students' phones and their in-app notification list" />
 
       <div className="mb-8 grid gap-4 lg:grid-cols-2">
         <Card className="flex flex-col gap-4 p-5">

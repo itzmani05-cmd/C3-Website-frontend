@@ -205,7 +205,7 @@ export default function PromptLibrary() {
 
   const pageHeader = (
     <div className="mb-6 flex items-center gap-3.5">
-      <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-brand-100 text-brand-600">
+      <span className="hidden size-11 shrink-0 items-center justify-center rounded-2xl bg-brand-100 text-brand-600 sm:flex">
         <Sparkles className="size-5" />
       </span>
       <div>
@@ -339,7 +339,7 @@ export default function PromptLibrary() {
                         {String(idx + 1).padStart(2, '0')}
                       </span>
                       <div className="min-w-0">
-                        <h4 className="truncate text-base font-semibold text-slate-900">{exam.name}</h4>
+                        <h4 className="break-words text-base font-semibold text-slate-900">{exam.name}</h4>
                         <p className="mt-0.5 flex items-center gap-1.5 truncate text-xs text-slate-400">
                           <BookOpen className="size-3.5 shrink-0" />
                           {saved?.bookName ? `Last used: ${saved.bookName}` : 'NotebookLM question prompt'}

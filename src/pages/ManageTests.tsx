@@ -103,7 +103,7 @@ export default function ManageTests() {
     <div className="mx-auto w-full max-w-5xl xl:max-w-6xl 2xl:max-w-7xl">
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3.5">
-          <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-brand-100 text-brand-600">
+          <span className="hidden size-11 shrink-0 items-center justify-center rounded-2xl bg-brand-100 text-brand-600 sm:flex">
             <ClipboardList className="size-5" />
           </span>
           <div>
@@ -114,7 +114,7 @@ export default function ManageTests() {
       </div>
 
       {!loading && exams.length > 0 && (
-        <div className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <div className="mb-6 grid grid-cols-3 gap-2 sm:gap-3">
           <StatCard icon={<GraduationCap className="size-4" />} value={exams.length} label="Total exams" />
           <StatCard icon={<ClipboardList className="size-4" />} value={totalTests} label="Total tests" />
           <StatCard icon={<ClipboardList className="size-4" />} value={totalPublished} label="Published" tone="success" />
@@ -153,7 +153,7 @@ export default function ManageTests() {
                     <GraduationCap className="size-5" />
                   </span>
                   <div className="min-w-0">
-                    <p className="truncate font-heading text-base font-bold text-slate-900">{exam.name}</p>
+                    <p className="break-words font-heading text-base font-bold text-slate-900">{exam.name}</p>
                     <p className="text-xs text-slate-500">
                       {stats
                         ? `${stats.total} ${stats.total === 1 ? 'Test' : 'Tests'} · ${stats.published} Published`
@@ -161,7 +161,7 @@ export default function ManageTests() {
                     </p>
                   </div>
                 </div>
-                <Badge variant={isExpanded ? 'brand' : 'neutral'}>{isExpanded ? 'Hide Tests' : 'Manage Tests'}</Badge>
+                <Badge variant={isExpanded ? 'brand' : 'neutral'} className="max-sm:hidden">{isExpanded ? 'Hide Tests' : 'Manage Tests'}</Badge>
               </button>
 
               {isExpanded && <ExamTests examId={exam._id} onChanged={() => refreshExamStats(exam._id)} onOpenTest={setOpenTest} />}

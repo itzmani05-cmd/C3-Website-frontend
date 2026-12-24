@@ -340,8 +340,8 @@ export default function AdminResults({ test }: { test?: SelectedTest } = {}) {
           onChange={(e) => setSearchTerm(e.target.value)}
           wrapperClassName="w-full max-w-xs"
         />
-        <div className="flex items-center gap-3">
-          <Select value={sortBy} onChange={(e) => setSortBy(e.target.value as SortKey)} wrapperClassName="w-56">
+        <div className="flex w-full flex-wrap items-center gap-3 sm:w-auto">
+          <Select value={sortBy} onChange={(e) => setSortBy(e.target.value as SortKey)} wrapperClassName="w-full sm:w-56">
             <option value="date-desc">Submitted: Newest First</option>
             <option value="date-asc">Submitted: Oldest First</option>
             <option value="score-desc">Score: Highest First</option>

@@ -397,7 +397,7 @@ export default function AIGenerator() {
 
   const pageHeader = (
     <div className="mb-6 flex items-center gap-3.5">
-      <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-brand-100 text-brand-600">
+      <span className="hidden size-11 shrink-0 items-center justify-center rounded-2xl bg-brand-100 text-brand-600 sm:flex">
         <Lightbulb className="size-5" />
       </span>
       <div>

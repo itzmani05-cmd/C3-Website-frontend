@@ -52,7 +52,7 @@ export default function ChallengeFormView({
         </div>
         <Textarea
           label="Description"
-          placeholder="Complete today's 5 questions"
+          placeholder="Complete today's questions"
           rows={2}
           value={form.description}
           onChange={(e) => setForm({ ...form, description: e.target.value })}
@@ -81,7 +81,6 @@ export default function ChallengeFormView({
           examId={form.examId}
           selected={form.questionIds}
           onChange={(ids) => setForm({ ...form, questionIds: ids })}
-          max={5}
         />
       </Card>
 

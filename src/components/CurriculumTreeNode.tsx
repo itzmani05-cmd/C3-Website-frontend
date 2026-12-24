@@ -84,7 +84,7 @@ export default function CurriculumTreeNode({
       }
     >
       <div className={['flex flex-wrap items-center justify-between gap-3', styles.header, expanded ? 'border-b border-slate-100' : ''].join(' ')}>
-        <div className="flex min-w-0 flex-1 items-center gap-3">
+        <div className="flex min-w-0 basis-full items-center gap-3 sm:flex-1 sm:basis-0">
           <button
             type="button"
             onClick={onToggleExpand}
@@ -117,7 +117,7 @@ export default function CurriculumTreeNode({
             </div>
           ) : (
             <div className="flex min-w-0 flex-wrap items-center gap-2.5">
-              <span className={['truncate', styles.title].join(' ')}>{name}</span>
+              <span className={['break-words', styles.title].join(' ')}>{name}</span>
               <span className={['shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold', styles.badge].join(' ')}>{countLabel}</span>
               {typeof order === 'number' && (
                 <span className="shrink-0 rounded-full bg-brand-50 px-2 py-0.5 text-[10px] font-semibold text-brand-600">Order {order}</span>
@@ -127,7 +127,7 @@ export default function CurriculumTreeNode({
         </div>
 
         {!isEditing && (
-          <div className="flex shrink-0 gap-1.5">
+          <div className="ml-auto flex shrink-0 gap-1.5">
             {(onMoveUp || onMoveDown) && (
               <>
                 <Button size="sm" variant="secondary" onClick={onMoveUp} disabled={!onMoveUp} aria-label={`Move ${name} up`}>

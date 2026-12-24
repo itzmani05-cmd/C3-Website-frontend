@@ -132,7 +132,7 @@ export default function Feedback() {
     <div className="mx-auto w-full max-w-5xl xl:max-w-6xl 2xl:max-w-7xl">
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3.5">
-          <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-brand-100 text-brand-600">
+          <span className="hidden size-11 shrink-0 items-center justify-center rounded-2xl bg-brand-100 text-brand-600 sm:flex">
             <MessageSquare className="size-5" />
           </span>
           <div>
@@ -205,7 +205,7 @@ export default function Feedback() {
               <div className="flex flex-wrap items-start gap-3">
                 <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand-100 text-sm font-bold text-brand-700">{initial}</div>
 
-                <div className="min-w-0 flex-1">
+                <div className="min-w-0 basis-[calc(100%-3.25rem)] sm:flex-1 sm:basis-0">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="text-sm font-semibold text-slate-900">{item.student.name || 'Unnamed student'}</span>
                     <Badge variant={CATEGORY_VARIANTS[item.category]}>{CATEGORY_LABELS[item.category]}</Badge>
@@ -215,7 +215,7 @@ export default function Feedback() {
                   <p className="mt-0.5 truncate text-xs text-slate-500">{item.student.email}</p>
                 </div>
 
-                <div className="flex shrink-0 gap-2">
+                <div className="ml-auto flex shrink-0 gap-2">
                   <Button
                     size="sm"
                     variant="secondary"
